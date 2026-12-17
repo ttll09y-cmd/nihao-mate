@@ -1,0 +1,47 @@
+# 아키텍처 — 니하오 메이트
+
+## 한눈에 보기
+```
+┌──────────────────────── 브라우저 (PC / 휴대폰, 크롬 권장) ────────────────────────┐
+│  React 19 + TypeScript SPA (Vite 빌드, HashRouter)                                │
+│                                                                                    │
+│  pages/  Home · Pronunciation · Study(카드) · Quiz · Dialogues · Dictionary · Settings │
+│     │                                                                              │
+│  lib/                                                                              │
+│   ├─ speech.ts   ── speechSynthesis (TTS, zh-CN)  ┐  Web Speech API (무료, 브라우저 내장) │
+│   ├─ recognize.ts── SpeechRecognition (zh-CN)    ┘                                 │
+│   ├─ compare.ts  ── 인식 결과 vs 목표 문장 비교 (글자·성조, pinyin-pro)              │
+│   ├─ srs.ts      ── 간격 반복(SM-2 간소화) 스케줄 계산 (순수 함수, 테스트)           │
+│   └─ storage.ts  ── localStorage 저장/버전 마이그레이션/내보내기                    │
+│  data/  vocab.json (HSK1~4) · dialogues.ts · pronunciation.ts  (정적, 번들 포함)     │
+│  public/ manifest.webmanifest · sw.js (오프라인 캐시)                               │
+└────────────────────────────────────────────────────────────────────────────────────┘
+          ▲ 정적 파일만 배포
+┌──────────────────────┐   push   ┌────────────────────────┐
+│ GitHub repo (main)   │ ───────▶ │ GitHub Actions → Pages │  https://ttll09y-cmd.github.io/nihao-mate/
+└──────────────────────┘          └────────────────────────┘
+```
+
+- **서버 없음.** 모든 로직은 클라이언트. 데이터는 빌드 시 번들에 포함.
+- 단어 데이터 파이프라인: `scripts/data/hsk*.json`(한자·병음, MIT 오픈 데이터) + `scripts/data/ko/*.txt`(한국어 뜻) → `scripts/build-vocab.mjs` → `src/data/vocab.json`.
+
+## 데이터 모델
+```ts
+Word      { id: string(한자), hanzi, pinyin, ko, level: 1|2|3|4 }
+CardState { id, ease: number, interval: number(일), due: string(YYYY-MM-DD), reps, lapses }
+Progress  { version, cards: Record<id, CardState>, days: Record<date, {seconds, reviewed, learned}>, settings }
+```
+
+## 핵심 흐름
+1. **오늘의 학습**: due ≤ 오늘인 카드 + 새 카드(하루 한도, 급수 순) → 카드 화면 → 평가(1~4) → `srs.review()` → 저장.
+2. **말하기**: 🎤 → `recognize()` (interimResults, 최대 8초) → 결과 텍스트 → `compare(target, heard)` → 글자별 정오 + 병음 성조 비교 → 점수.
+3. **듣기**: `speak(text, {rate})` — zh-CN 음성 우선 선택, 없으면 lang만 지정.
+
+## ADR 목록
+- [0001 무료로만 운영 (서버·유료 API 없음)](adr/0001-free-only.md)
+- [0002 React + TypeScript + Vite](adr/0002-react-ts-vite.md)
+- [0003 음성: 브라우저 Web Speech API](adr/0003-web-speech-api.md)
+- [0004 저장: localStorage, 로그인 없음](adr/0004-localstorage.md)
+- [0005 배포: GitHub Pages + HashRouter + PWA](adr/0005-github-pages-pwa.md)
+- [0006 복습: SM-2 간소화 간격 반복](adr/0006-srs-sm2.md)
+- [0007 단어 데이터: 오픈 HSK 목록 + 직접 쓴 한국어 뜻, 병음은 pinyin-pro](adr/0007-content-data.md)
