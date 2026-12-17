@@ -1,0 +1,16 @@
+{
+  "name": "니하오 메이트 - 무료 중국어 공부",
+  "short_name": "니하오메이트",
+  "description": "보고, 듣고, 말하며 배우는 HSK 1~4급 중국어",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fffbf5",
+  "theme_color": "#e5484d",
+  "lang": "ko",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
