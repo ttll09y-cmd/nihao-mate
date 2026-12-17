@@ -1,4 +1,4 @@
-import { HashRouter, Route, Routes } from 'react-router-dom'
+import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { ProgressProvider } from './store'
 import { Layout } from './components/Layout'
 import { Home } from './pages/Home'
@@ -9,7 +9,9 @@ import { DialogueDetail, DialogueList } from './pages/Dialogues'
 import { Dictionary } from './pages/Dictionary'
 import { Settings } from './pages/Settings'
 import { Stats } from './pages/Stats'
-import { More } from './pages/More'
+import { Onboarding } from './pages/Onboarding'
+import { TeacherPage } from './pages/Teacher'
+import { Roadmap } from './pages/Roadmap'
 import { Exam } from './pages/Exam'
 import { RoleplayList, RoleplayPlay } from './pages/Roleplay'
 
@@ -28,10 +30,14 @@ export default function App() {
             <Route path="dictionary" element={<Dictionary />} />
             <Route path="settings" element={<Settings />} />
             <Route path="stats" element={<Stats />} />
-            <Route path="more" element={<More />} />
+            <Route path="onboarding" element={<Onboarding />} />
+            <Route path="teacher" element={<TeacherPage />} />
+            <Route path="roadmap" element={<Roadmap />} />
+            <Route path="more" element={<Navigate to="/" replace />} />
             <Route path="exam" element={<Exam />} />
-            <Route path="roleplay" element={<RoleplayList />} />
-            <Route path="roleplay/:id" element={<RoleplayPlay />} />
+            <Route path="missions" element={<RoleplayList />} />
+            <Route path="missions/:id" element={<RoleplayPlay />} />
+            <Route path="roleplay" element={<Navigate to="/missions" replace />} />
             <Route path="*" element={<Home />} />
           </Route>
         </Routes>

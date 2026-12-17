@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useStore } from '../store'
 import { chineseVoices, speak, ttsSupported } from '../lib/speech'
 import { sttSupported } from '../lib/recognize'
@@ -28,6 +29,14 @@ export function Settings() {
   return (
     <div className="page">
       <header className="page-head"><h1>설정</h1></header>
+
+      <section className="card form">
+        <h2>목표와 선생님</h2>
+        <div className="row-wrap">
+          <Link to="/onboarding" className="btn ghost">🎯 목표·하루 시간 바꾸기</Link>
+          <Link to="/teacher" className="btn ghost">{progress.settings.teacher.avatar} 선생님 꾸미기</Link>
+        </div>
+      </section>
 
       <section className="card form">
         <h2>학습</h2>

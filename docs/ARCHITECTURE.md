@@ -46,3 +46,4 @@ Progress  { version, cards: Record<id, CardState>, days: Record<date, {seconds, 
 - [0006 복습: SM-2 간소화 간격 반복](adr/0006-srs-sm2.md)
 - [0007 단어 데이터: 오픈 HSK 목록 + 직접 쓴 한국어 뜻, 병음은 pinyin-pro](adr/0007-content-data.md)
 - [0008 v0.2: 저장 구조 v2, 모의고사·롤플레이는 정적 작성 콘텐츠](adr/0008-v2-storage-and-exam-roleplay.md)
+- [0009 v0.3: GNB 4개 + SNB, 목표 기반 로드맵, 템플릿형 선생님 페르소나](adr/0009-ia-goals-teacher.md)

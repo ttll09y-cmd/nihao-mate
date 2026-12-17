@@ -8,6 +8,7 @@ import { speak } from '../lib/speech'
 import { Pinyin } from '../components/Pinyin'
 import { SpeakButton } from '../components/SpeakButton'
 import { SpeakPractice } from '../components/SpeakPractice'
+import { TeacherBubble } from '../components/Teacher'
 
 const GRADES: Array<{ g: Grade; label: string; cls: string }> = [
   { g: 1, label: '다시', cls: 'again' },
@@ -48,12 +49,12 @@ export function Study() {
     return (
       <div className="page center">
         <div className="card done-card">
-          <div className="big-emoji">🎉</div>
-          <h1>오늘 학습 완료!</h1>
+          <TeacherBubble event="done" compact />
+          <h1>오늘의 단어 완료!</h1>
           <p>{done > 0 ? `${done}장을 공부했어요. ` : ''}내일 다시 복습할 단어를 준비해 둘게요.</p>
           <div className="row-center">
-            <Link to="/quiz" className="btn primary">🎯 퀴즈 풀기</Link>
-            <Link to="/dialogues" className="btn ghost">💬 회화 연습</Link>
+            <Link to="/" className="btn primary">오늘 코스로 돌아가기</Link>
+            <Link to="/missions" className="btn ghost">상황 미션</Link>
           </div>
           <p className="small muted">더 하고 싶으면 <Link to="/settings">설정</Link>에서 하루 새 단어 수를 늘릴 수 있어요.</p>
         </div>

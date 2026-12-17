@@ -17,6 +17,7 @@ interface Store {
   setSettings(s: Partial<Settings>): void
   saveExam(r: ExamRecord): void
   saveRoleplay(id: string, stars: number): void
+  completeDialogue(id: string): void
   importJson(text: string): boolean
   reset(): void
 }
@@ -71,7 +72,21 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   const saveRoleplay = useCallback((id: string, stars: number) => {
     setProgress((p) => {
       const cur = p.roleplays[id] ?? { done: 0, best: 0 }
-      return { ...p, roleplays: { ...p.roleplays, [id]: { done: cur.done + 1, best: Math.max(cur.best, stars) } } }
+      const d = today()
+      const day = p.days[d] ?? emptyDay()
+      return {
+        ...p,
+        roleplays: { ...p.roleplays, [id]: { done: cur.done + 1, best: Math.max(cur.best, stars) } },
+        days: { ...p.days, [d]: { ...day, missions: day.missions + 1 } },
+      }
+    })
+  }, [])
+
+  const completeDialogue = useCallback((id: string) => {
+    setProgress((p) => {
+      const d = today()
+      const day = p.days[d] ?? emptyDay()
+      return { ...p, dialogues: { ...p.dialogues, [id]: d }, days: { ...p.days, [d]: { ...day, dialogues: day.dialogues + 1 } } }
     })
   }, [])
 
@@ -85,8 +100,8 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   const reset = useCallback(() => setProgress(emptyProgress()), [])
 
   const value = useMemo<Store>(
-    () => ({ progress, todayLog: progress.days[today()] ?? emptyDay(), grade, log, setSettings, saveExam, saveRoleplay, importJson, reset }),
-    [progress, grade, log, setSettings, saveExam, saveRoleplay, importJson, reset],
+    () => ({ progress, todayLog: progress.days[today()] ?? emptyDay(), grade, log, setSettings, saveExam, saveRoleplay, completeDialogue, importJson, reset }),
+    [progress, grade, log, setSettings, saveExam, saveRoleplay, completeDialogue, importJson, reset],
   )
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }

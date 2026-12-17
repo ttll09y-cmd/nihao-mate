@@ -3,6 +3,7 @@ import { VOCAB, useStore } from '../store'
 import type { Word } from '../types'
 import { speak } from '../lib/speech'
 import { Pinyin } from '../components/Pinyin'
+import { useTeacherSay } from '../components/Teacher'
 
 type Mode = 'meaning' | 'listen'
 const ROUND = 10
@@ -36,6 +37,8 @@ export function Quiz() {
   const [score, setScore] = useState(0)
   const [q, setQ] = useState(() => makeQuestion(pool))
   const [picked, setPicked] = useState<string | null>(null)
+  const teacherSay = useTeacherSay()
+  const [tLine, setTLine] = useState('')
 
   useEffect(() => {
     if (mode === 'listen' && n < ROUND) speak(q.answer.hanzi)
@@ -58,6 +61,7 @@ export function Quiz() {
     // 이미 학습 중인 카드만 기억도 반영 (틀리면 "다시")
     if (progress.cards[q.answer.id] && !correct) grade(q.answer.id, 1)
     if (mode === 'meaning') speak(q.answer.hanzi)
+    setTLine(teacherSay(correct ? 'correct' : 'wrong', false).ko)
   }
 
   const next = () => {
@@ -104,6 +108,7 @@ export function Quiz() {
             <div className="quiz-answer">
               <span lang="zh-CN" className="hanzi-md">{q.answer.hanzi}</span> <Pinyin text={q.answer.pinyin} /> <span>{q.answer.ko}</span>
               <button type="button" className="btn primary" onClick={next}>다음 →</button>
+              {tLine && <p className="small teacher-inline">{progress.settings.teacher.avatar} {tLine}</p>}
             </div>
           )}
         </div>

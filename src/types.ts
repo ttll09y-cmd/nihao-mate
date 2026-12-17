@@ -41,6 +41,9 @@ export interface DayLog {
   correct: number
   /** 말하기 점수 합 (평균 = speakScore / spoken) */
   speakScore: number
+  /** 완료한 상황 미션 / 회화 수 */
+  missions: number
+  dialogues: number
 }
 
 export type ExamSection = 'listening' | 'reading' | 'writing'
@@ -58,19 +61,36 @@ export interface RoleplayRecord {
   best: number
 }
 
+export type GoalId = 'travel' | 'dating' | 'business' | 'hsk'
+export type Personality = 'kind' | 'strict' | 'funny' | 'tsundere'
+
+export interface TeacherConfig {
+  name: string
+  avatar: string
+  personality: Personality
+  pitch: number
+}
+
 export interface Settings {
   newPerDay: number
   rate: number
   showPinyin: boolean
   voiceURI: string
   maxLevel: Level
+  /** 빈 문자열이면 아직 목표를 고르지 않음 (온보딩 표시) */
+  goal: GoalId | ''
+  dailyMinutes: number
+  goalStart: string
+  teacher: TeacherConfig
 }
 
 export interface Progress {
-  version: 2
+  version: 3
   cards: Record<string, CardState>
   days: Record<string, DayLog>
   settings: Settings
   exams: ExamRecord[]
   roleplays: Record<string, RoleplayRecord>
+  /** 회화 id → 마지막으로 완료한 날짜 */
+  dialogues: Record<string, string>
 }

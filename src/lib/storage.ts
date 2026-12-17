@@ -9,29 +9,38 @@ export const DEFAULT_SETTINGS: Settings = {
   showPinyin: true,
   voiceURI: '',
   maxLevel: 4,
+  goal: '',
+  dailyMinutes: 20,
+  goalStart: '',
+  teacher: { name: '린 선생님', avatar: '🐼', personality: 'kind', pitch: 1 },
 }
 
-export const emptyDay = (): DayLog => ({ seconds: 0, reviewed: 0, learned: 0, spoken: 0, answered: 0, correct: 0, speakScore: 0 })
+export const emptyDay = (): DayLog => ({ seconds: 0, reviewed: 0, learned: 0, spoken: 0, answered: 0, correct: 0, speakScore: 0, missions: 0, dialogues: 0 })
 
 export function emptyProgress(): Progress {
-  return { version: 2, cards: {}, days: {}, settings: { ...DEFAULT_SETTINGS }, exams: [], roleplays: {} }
+  return { version: 3, cards: {}, days: {}, settings: { ...DEFAULT_SETTINGS }, exams: [], roleplays: {}, dialogues: {} }
 }
 
-/** 저장 데이터 읽기 + 검증 + v1→v2 마이그레이션 */
+/** 저장 데이터 읽기 + 검증 + v1/v2→v3 마이그레이션 (v3: 목표·선생님 설정, ADR 0009) */
 export function parseProgress(raw: string | null): Progress {
   if (!raw) return emptyProgress()
   try {
     const data = JSON.parse(raw) as Record<string, unknown> & Partial<Omit<Progress, 'version'>> & { version?: number }
-    if (!data || typeof data !== 'object' || (data.version !== 1 && data.version !== 2)) return emptyProgress()
+    if (!data || typeof data !== 'object' || ![1, 2, 3].includes(data.version as number)) return emptyProgress()
     const days: Record<string, DayLog> = {}
     for (const [d, log] of Object.entries(data.days ?? {})) days[d] = { ...emptyDay(), ...log }
     return {
-      version: 2,
+      version: 3,
       cards: data.cards ?? {},
       days,
-      settings: { ...DEFAULT_SETTINGS, ...(data.settings ?? {}) },
+      settings: {
+        ...DEFAULT_SETTINGS,
+        ...(data.settings ?? {}),
+        teacher: { ...DEFAULT_SETTINGS.teacher, ...(data.settings?.teacher ?? {}) },
+      },
       exams: Array.isArray(data.exams) ? data.exams : [],
       roleplays: data.roleplays ?? {},
+      dialogues: data.dialogues ?? {},
     }
   } catch {
     return emptyProgress()

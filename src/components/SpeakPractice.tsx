@@ -4,10 +4,13 @@ import { compare, type CompareResult } from '../lib/compare'
 import { sentencePinyin } from '../lib/pinyin'
 import { Sentence } from './Sentence'
 import { useStore } from '../store'
+import { useTeacherSay } from './Teacher'
 
 /** 🎤 말하기 연습: 녹음 → 인식 → 목표 문장과 비교 (PRD F6~F8) */
 export function SpeakPractice({ target, compact = false, onScore }: { target: string; compact?: boolean; onScore?: (score: number) => void }) {
-  const { log } = useStore()
+  const { log, progress } = useStore()
+  const teacherSay = useTeacherSay()
+  const [teacherLine, setTeacherLine] = useState('')
   const [state, setState] = useState<'idle' | 'listening'>('idle')
   const [heard, setHeard] = useState('')
   const [result, setResult] = useState<CompareResult | null>(null)
@@ -47,6 +50,7 @@ export function SpeakPractice({ target, compact = false, onScore }: { target: st
         const r = compare(target, text)
         setResult(r)
         log({ spoken: 1, speakScore: r.score })
+        setTeacherLine(teacherSay(r.score >= 80 ? 'correct' : 'wrong', false).ko)
         onScore?.(r.score)
       },
     })
@@ -72,6 +76,7 @@ export function SpeakPractice({ target, compact = false, onScore }: { target: st
             <span className={`score ${result.score >= 80 ? 'good' : result.score >= 50 ? 'mid' : 'low'}`}>{result.score}점</span>
             <span className="small">{result.feedback}</span>
           </div>
+          {teacherLine && <p className="small teacher-inline">{progress.settings.teacher.avatar} <b>{progress.settings.teacher.name}</b>: {teacherLine}</p>}
           {!compact && (
             <div className="compare-target">
               <Sentence zh={target} marks={marks} />

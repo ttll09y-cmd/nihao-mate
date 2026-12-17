@@ -19,6 +19,9 @@
 - `docs/PRD.md` 요구사항 · `docs/ARCHITECTURE.md` 구조 · `docs/adr/` 결정 기록 · `docs/DESIGN.md` 디자인 시스템
 - `src/data/` 학습 콘텐츠(단어 JSON, 회화, 발음, `roleplays.ts` 롤플레이 대본, `exam/` 모의고사 문제은행) · `src/lib/` 음성·복습(SRS)·저장 로직 · `src/pages/` 화면 · `src/components/` 공용 UI
 - 라우팅은 GitHub Pages 호환을 위해 `HashRouter`.
+- 메뉴 구조는 `src/nav.ts` (GNB 4개 + SNB 탭, ADR 0009). 새 화면은 반드시 기존 GNB 중 하나의 SNB 탭이나 상세 화면으로 넣고, GNB를 늘리지 않는다.
+- 30개 넘는 목록은 `components/Pagination.tsx` 사용.
+- 목표 로드맵은 `src/data/goals.ts`, 선생님 대사는 `src/data/teacher.ts`.
 - 아이콘은 `src/components/Icon.tsx`의 선 아이콘만 쓴다 (내비게이션·제목에 이모지 대신).
 - 롤플레이 대본·시험 문제를 추가하면 `src/data/roleplays.test.ts`, `src/lib/exam.test.ts`가 연결·정답 유효성을 검사한다.
 

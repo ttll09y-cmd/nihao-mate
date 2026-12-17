@@ -23,7 +23,7 @@ export function configureSpeech(opts: { voiceURI?: string; rate?: number }) {
   if (opts.rate !== undefined) baseRate = opts.rate
 }
 
-export function speak(text: string, opts: { slow?: boolean; onEnd?: () => void } = {}): void {
+export function speak(text: string, opts: { slow?: boolean; pitch?: number; onEnd?: () => void } = {}): void {
   if (!ttsSupported()) return
   const synth = window.speechSynthesis
   synth.cancel()
@@ -33,6 +33,7 @@ export function speak(text: string, opts: { slow?: boolean; onEnd?: () => void }
   const voice = voices.find((v) => v.voiceURI === preferredURI) ?? voices.find((v) => /Google/.test(v.name)) ?? voices[0]
   if (voice) u.voice = voice
   u.rate = opts.slow ? Math.max(0.4, baseRate * 0.6) : baseRate
+  if (opts.pitch) u.pitch = opts.pitch
   if (opts.onEnd) u.onend = opts.onEnd
   synth.speak(u)
 }
