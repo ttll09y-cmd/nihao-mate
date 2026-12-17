@@ -79,7 +79,7 @@ export function Study() {
   return (
     <div className="page">
       <header className="page-head">
-        <h1>🃏 오늘의 학습</h1>
+        <h1>오늘의 학습</h1>
         <span className="muted small">남은 카드 {queue.length}</span>
       </header>
       <div className="study-progress"><div style={{ width: `${(done / (done + queue.length)) * 100}%` }} /></div>

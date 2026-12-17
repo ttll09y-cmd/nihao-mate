@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import type { DayLog, Progress, Settings, Word } from './types'
+import type { DayLog, ExamRecord, Progress, Settings, Word } from './types'
 import { emptyDay, emptyProgress, loadProgress, parseProgress, saveProgress } from './lib/storage'
 import { isDue, newCard, review, type Grade } from './lib/srs'
 import { today } from './lib/date'
@@ -15,6 +15,8 @@ interface Store {
   grade(id: string, g: Grade): void
   log(delta: Partial<DayLog>): void
   setSettings(s: Partial<Settings>): void
+  saveExam(r: ExamRecord): void
+  saveRoleplay(id: string, stars: number): void
   importJson(text: string): boolean
   reset(): void
 }
@@ -62,6 +64,17 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     setProgress((p) => ({ ...p, settings: { ...p.settings, ...s } }))
   }, [])
 
+  const saveExam = useCallback((r: ExamRecord) => {
+    setProgress((p) => ({ ...p, exams: [...p.exams, r].slice(-30) }))
+  }, [])
+
+  const saveRoleplay = useCallback((id: string, stars: number) => {
+    setProgress((p) => {
+      const cur = p.roleplays[id] ?? { done: 0, best: 0 }
+      return { ...p, roleplays: { ...p.roleplays, [id]: { done: cur.done + 1, best: Math.max(cur.best, stars) } } }
+    })
+  }, [])
+
   const importJson = useCallback((text: string) => {
     const parsed = parseProgress(text)
     if (Object.keys(parsed.cards).length === 0 && Object.keys(parsed.days).length === 0) return false
@@ -72,8 +85,8 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   const reset = useCallback(() => setProgress(emptyProgress()), [])
 
   const value = useMemo<Store>(
-    () => ({ progress, todayLog: progress.days[today()] ?? emptyDay(), grade, log, setSettings, importJson, reset }),
-    [progress, grade, log, setSettings, importJson, reset],
+    () => ({ progress, todayLog: progress.days[today()] ?? emptyDay(), grade, log, setSettings, saveExam, saveRoleplay, importJson, reset }),
+    [progress, grade, log, setSettings, saveExam, saveRoleplay, importJson, reset],
   )
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }

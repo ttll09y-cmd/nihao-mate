@@ -18,7 +18,7 @@ export function Dictionary() {
 
   return (
     <div className="page">
-      <header className="page-head"><h1>📖 단어 사전</h1><span className="muted small">HSK 1~4급 {VOCAB.length}개</span></header>
+      <header className="page-head"><h1>단어 사전</h1><span className="muted small">HSK 1~4급 {VOCAB.length}개</span></header>
       <input className="search" type="search" placeholder="한자, 병음(ni hao), 한국어 뜻으로 검색" value={q} onChange={(e) => setQ(e.target.value)} aria-label="단어 검색" />
       <div className="chips">
         {[0, 1, 2, 3, 4].map((l) => (

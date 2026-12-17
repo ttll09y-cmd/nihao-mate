@@ -10,7 +10,7 @@ import { useStore } from '../store'
 export function DialogueList() {
   return (
     <div className="page">
-      <header className="page-head"><h1>💬 회화</h1></header>
+      <header className="page-head"><h1>회화</h1></header>
       <p className="muted">상황별 대화를 듣고, 한 줄씩 🎤로 따라 말해 보세요.</p>
       {[1, 2, 3, 4].map((level) => (
         <section key={level}>

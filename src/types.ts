@@ -36,6 +36,26 @@ export interface DayLog {
   reviewed: number
   learned: number
   spoken: number
+  /** 퀴즈·시험에서 푼 문제 수 / 맞힌 수 */
+  answered: number
+  correct: number
+  /** 말하기 점수 합 (평균 = speakScore / spoken) */
+  speakScore: number
+}
+
+export type ExamSection = 'listening' | 'reading' | 'writing'
+
+export interface ExamRecord {
+  date: string
+  scores: Record<ExamSection, number>
+  total: number
+  passed: boolean
+  seconds: number
+}
+
+export interface RoleplayRecord {
+  done: number
+  best: number
 }
 
 export interface Settings {
@@ -47,8 +67,10 @@ export interface Settings {
 }
 
 export interface Progress {
-  version: 1
+  version: 2
   cards: Record<string, CardState>
   days: Record<string, DayLog>
   settings: Settings
+  exams: ExamRecord[]
+  roleplays: Record<string, RoleplayRecord>
 }

@@ -27,7 +27,7 @@ export function Settings() {
 
   return (
     <div className="page">
-      <header className="page-head"><h1>⚙️ 설정</h1></header>
+      <header className="page-head"><h1>설정</h1></header>
 
       <section className="card form">
         <h2>학습</h2>

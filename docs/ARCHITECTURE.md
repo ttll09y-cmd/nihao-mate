@@ -5,7 +5,7 @@
 ┌──────────────────────── 브라우저 (PC / 휴대폰, 크롬 권장) ────────────────────────┐
 │  React 19 + TypeScript SPA (Vite 빌드, HashRouter)                                │
 │                                                                                    │
-│  pages/  Home · Pronunciation · Study(카드) · Quiz · Dialogues · Dictionary · Settings │
+│  pages/  Home · Pronunciation · Study · Quiz · Dialogues · Roleplay · Exam · Stats · Dictionary · Settings │
 │     │                                                                              │
 │  lib/                                                                              │
 │   ├─ speech.ts   ── speechSynthesis (TTS, zh-CN)  ┐  Web Speech API (무료, 브라우저 내장) │
@@ -45,3 +45,4 @@ Progress  { version, cards: Record<id, CardState>, days: Record<date, {seconds, 
 - [0005 배포: GitHub Pages + HashRouter + PWA](adr/0005-github-pages-pwa.md)
 - [0006 복습: SM-2 간소화 간격 반복](adr/0006-srs-sm2.md)
 - [0007 단어 데이터: 오픈 HSK 목록 + 직접 쓴 한국어 뜻, 병음은 pinyin-pro](adr/0007-content-data.md)
+- [0008 v0.2: 저장 구조 v2, 모의고사·롤플레이는 정적 작성 콘텐츠](adr/0008-v2-storage-and-exam-roleplay.md)

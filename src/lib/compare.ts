@@ -64,3 +64,17 @@ export function compare(target: string, heardRaw: string): CompareResult {
           : '다시 한 번! 천천히 한 글자씩 말해 보세요.'
   return { score, chars, feedback }
 }
+
+/** 롤플레이: 들은 말과 가장 비슷한 선택지를 고른다. 기준 점수 미만이면 index = -1 */
+export function bestMatch(heard: string, options: string[], threshold = 60): { index: number; score: number } {
+  let index = -1
+  let score = 0
+  options.forEach((o, i) => {
+    const s = compare(o, heard).score
+    if (s > score) {
+      score = s
+      index = i
+    }
+  })
+  return score >= threshold ? { index, score } : { index: -1, score }
+}

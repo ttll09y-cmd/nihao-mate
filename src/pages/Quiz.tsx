@@ -24,7 +24,7 @@ function makeQuestion(pool: Word[]): { answer: Word; options: Word[] } {
 }
 
 export function Quiz() {
-  const { progress, grade } = useStore()
+  const { progress, grade, log } = useStore()
   const [mode, setMode] = useState<Mode>('meaning')
   const pool = useMemo(() => {
     const learned = VOCAB.filter((w) => progress.cards[w.id])
@@ -54,6 +54,7 @@ export function Quiz() {
     setPicked(w.id)
     const correct = w.id === q.answer.id
     if (correct) setScore((s) => s + 1)
+    log({ answered: 1, correct: correct ? 1 : 0 })
     // 이미 학습 중인 카드만 기억도 반영 (틀리면 "다시")
     if (progress.cards[q.answer.id] && !correct) grade(q.answer.id, 1)
     if (mode === 'meaning') speak(q.answer.hanzi)
@@ -67,7 +68,7 @@ export function Quiz() {
 
   return (
     <div className="page">
-      <header className="page-head"><h1>🎯 퀴즈</h1></header>
+      <header className="page-head"><h1>퀴즈</h1></header>
       <div className="seg" role="tablist">
         <button type="button" role="tab" aria-selected={mode === 'meaning'} className={mode === 'meaning' ? 'on' : ''} onClick={() => restart('meaning')}>뜻 고르기</button>
         <button type="button" role="tab" aria-selected={mode === 'listen'} className={mode === 'listen' ? 'on' : ''} onClick={() => restart('listen')}>듣고 한자 고르기</button>

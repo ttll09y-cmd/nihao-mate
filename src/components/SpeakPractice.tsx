@@ -46,7 +46,7 @@ export function SpeakPractice({ target, compact = false, onScore }: { target: st
         setHeard(text)
         const r = compare(target, text)
         setResult(r)
-        log({ spoken: 1 })
+        log({ spoken: 1, speakScore: r.score })
         onScore?.(r.score)
       },
     })

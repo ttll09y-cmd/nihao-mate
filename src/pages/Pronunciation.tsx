@@ -10,7 +10,7 @@ export function Pronunciation() {
   const p = TONE_PAIRS[pair]
   return (
     <div className="page">
-      <header className="page-head"><h1>🗣️ 발음 기초</h1></header>
+      <header className="page-head"><h1>발음 기초</h1></header>
       <p className="muted">중국어는 같은 소리라도 <b>성조(음 높낮이)</b>가 다르면 뜻이 달라져요. 카드를 눌러 들어보고 따라 해 보세요.</p>
 
       <section>

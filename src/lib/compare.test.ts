@@ -43,3 +43,15 @@ describe('pinyin', () => {
     expect(a[2][1]).toBe('')
   })
 })
+
+import { bestMatch } from './compare'
+describe('bestMatch', () => {
+  const opts = ['一杯茶，谢谢。', '一瓶啤酒。', '不用了，谢谢。']
+  it('가장 비슷한 선택지', () => {
+    expect(bestMatch('一瓶啤酒', opts).index).toBe(1)
+    expect(bestMatch('不用了谢谢', opts).index).toBe(2)
+  })
+  it('너무 다르면 -1', () => {
+    expect(bestMatch('今天天气很好', opts).index).toBe(-1)
+  })
+})

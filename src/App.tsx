@@ -8,6 +8,10 @@ import { Quiz } from './pages/Quiz'
 import { DialogueDetail, DialogueList } from './pages/Dialogues'
 import { Dictionary } from './pages/Dictionary'
 import { Settings } from './pages/Settings'
+import { Stats } from './pages/Stats'
+import { More } from './pages/More'
+import { Exam } from './pages/Exam'
+import { RoleplayList, RoleplayPlay } from './pages/Roleplay'
 
 export default function App() {
   return (
@@ -23,6 +27,11 @@ export default function App() {
             <Route path="dialogues/:id" element={<DialogueDetail />} />
             <Route path="dictionary" element={<Dictionary />} />
             <Route path="settings" element={<Settings />} />
+            <Route path="stats" element={<Stats />} />
+            <Route path="more" element={<More />} />
+            <Route path="exam" element={<Exam />} />
+            <Route path="roleplay" element={<RoleplayList />} />
+            <Route path="roleplay/:id" element={<RoleplayPlay />} />
             <Route path="*" element={<Home />} />
           </Route>
         </Routes>
