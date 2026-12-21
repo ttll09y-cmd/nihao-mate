@@ -1,9 +1,8 @@
 import { Link, Navigate } from 'react-router-dom'
 import { buildQueue, useStore } from '../store'
-import { streak } from '../lib/date'
-import { nextTask, roadmapState } from '../lib/roadmap'
-import { ROLEPLAYS } from '../data/roleplays'
-import { DIALOGUES } from '../data/dialogues'
+import { streak, today } from '../lib/date'
+import { roadmapState } from '../lib/roadmap'
+import { todayCourse } from '../lib/course'
 import { Icon } from '../components/Icon'
 import { TeacherBubble } from '../components/Teacher'
 
@@ -20,17 +19,8 @@ export function Home() {
   const R = 44
   const C = 2 * Math.PI * R
 
-  // 오늘 코스: 마일스톤에서 다음 할 미션·회화, 없으면 아직 안 한 것 중 하나
-  const missionId = nextTask(rm.current, progress, 'mission') ?? ROLEPLAYS.find((r) => !progress.roleplays[r.id])?.id ?? ROLEPLAYS[0].id
-  const dialogueId = nextTask(rm.current, progress, 'dialogue') ?? DIALOGUES.find((d) => !progress.dialogues[d.id])?.id ?? DIALOGUES[0].id
-  const mission = ROLEPLAYS.find((r) => r.id === missionId)!
-  const dialogue = DIALOGUES.find((d) => d.id === dialogueId)!
-
-  const steps = [
-    { to: '/study', icon: 'cards' as const, title: '오늘의 단어', sub: `복습 ${q.review.length} · 새 단어 ${q.fresh.length}`, done: q.review.length === 0 && q.fresh.length === 0 },
-    { to: `/missions/${mission.id}`, icon: 'drama' as const, title: `상황 미션 · ${mission.title}`, sub: '말로 대화를 이어 가요', done: todayLog.missions > 0 },
-    { to: `/dialogues/${dialogue.id}`, icon: 'chat' as const, title: `회화 · ${dialogue.title}`, sub: '듣고 따라 말하기', done: todayLog.dialogues > 0 },
-  ]
+  // 오늘 코스: 목표마다 다른 구성 (src/lib/course.ts)
+  const steps = todayCourse(rm.goal, progress, todayLog, today(), { review: q.review.length, fresh: q.fresh.length })
   const doneCount = steps.filter((s) => s.done).length
   const nextStep = steps.find((s) => !s.done)
   const weekPct = Math.min(1, rm.week / rm.goal.weeks)

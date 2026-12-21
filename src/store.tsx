@@ -3,6 +3,7 @@ import type { DayLog, ExamRecord, Progress, Settings, Word } from './types'
 import { emptyDay, emptyProgress, loadProgress, parseProgress, saveProgress } from './lib/storage'
 import { isDue, newCard, review, type Grade } from './lib/srs'
 import { today } from './lib/date'
+import { goalThemeWords } from './lib/course'
 import { configureSpeech } from './lib/speech'
 import vocabJson from './data/vocab.json'
 
@@ -138,13 +139,25 @@ function seededRandom(seed: number): () => number {
 export function pickFresh(progress: Progress, count: number, date: string, salt = 0, exclude: ReadonlySet<string> = new Set()): Word[] {
   if (count <= 0) return []
   const rand = seededRandom(hashSeed(`${date}#${salt}`))
-  const picked: Word[] = []
-  for (let level = 1; level <= progress.settings.maxLevel && picked.length < count; level++) {
-    const pool = VOCAB.filter((w) => w.level === level && !progress.cards[w.id] && !exclude.has(w.id))
-    for (let i = pool.length - 1; i > 0; i--) {
+  const shuffled = <T,>(arr: T[]): T[] => {
+    for (let i = arr.length - 1; i > 0; i--) {
       const j = Math.floor(rand() * (i + 1))
-      ;[pool[i], pool[j]] = [pool[j], pool[i]]
+      ;[arr[i], arr[j]] = [arr[j], arr[i]]
     }
+    return arr
+  }
+  const open = (w: Word) => w.level <= progress.settings.maxLevel && !progress.cards[w.id] && !exclude.has(w.id)
+  const picked: Word[] = []
+  // 1) 목표(여행·썸·비즈니스) 대본에 나오는 단어를 낮은 급수부터
+  const theme = goalThemeWords(progress.settings.goal)
+  if (theme.size) {
+    for (let level = 1; level <= progress.settings.maxLevel && picked.length < count; level++) {
+      picked.push(...shuffled(VOCAB.filter((w) => w.level === level && theme.has(w.id) && open(w))).slice(0, count - picked.length))
+    }
+  }
+  // 2) 나머지는 가장 낮은 급수의 안 배운 단어부터
+  for (let level = 1; level <= progress.settings.maxLevel && picked.length < count; level++) {
+    const pool = shuffled(VOCAB.filter((w) => w.level === level && open(w) && !picked.includes(w)))
     picked.push(...pool.slice(0, count - picked.length))
   }
   return picked

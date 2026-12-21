@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { buildDrill, buildExam, DRILL_BANK, gradeExam, isCorrect, MODE_INFO, PASS_SCORE, type Answer, type ExamItem, type ExamMode, type ExamResult } from '../lib/exam'
 import { SECTION_OF } from '../data/exam/types'
 import { speak, speakSequence } from '../lib/speech'
@@ -147,9 +147,14 @@ type Run = { kind: 'exam'; mode: ExamMode } | { kind: 'drill'; section: ExamSect
 
 export function Exam() {
   const { saveExam, log } = useStore()
-  const [run, setRun] = useState<Run | null>(null)
+  // 홈 '오늘의 코스'에서 /exam?drill=reading 처럼 들어오면 그 영역 훈련을 바로 시작
+  const [params] = useSearchParams()
+  const [run, setRun] = useState<Run | null>(() => {
+    const d = params.get('drill')
+    return d === 'listening' || d === 'reading' || d === 'writing' ? { kind: 'drill', section: d } : null
+  })
   const [real, setReal] = useState(true)
-  const [items, setItems] = useState<ExamItem[] | null>(null)
+  const [items, setItems] = useState<ExamItem[] | null>(() => (run?.kind === 'drill' ? buildDrill(run.section, DRILL_SIZE) : null))
   const [answers, setAnswers] = useState<Answer[]>([])
   const [checked, setChecked] = useState<boolean[]>([])
   const [idx, setIdx] = useState(0)

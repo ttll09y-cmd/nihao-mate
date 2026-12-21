@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { buildQueue, pickFresh, useStore } from '../store'
-import type { Word } from '../types'
+import type { GoalId, Word } from '../types'
+import { GOAL_BY_ID } from '../data/goals'
 import { newCard, previewInterval, type Grade } from '../lib/srs'
 import { today } from '../lib/date'
 import { speak } from '../lib/speech'
@@ -29,6 +30,10 @@ export function Study() {
   const [salt, setSalt] = useState(0)
   const current = queue[0]
   const freshLeft = queue.filter((q) => q.isNew).length
+  const goalTitle = GOAL_BY_ID.get(progress.settings.goal as GoalId)?.title
+  const themeNote = progress.settings.goal && progress.settings.goal !== 'hsk' && goalTitle
+    ? `'${goalTitle}' 대화에 나오는 단어부터 골랐어요.`
+    : 'HSK 급수 순서대로, 날마다 다른 새 단어가 나와요.'
 
   /** 아직 안 본 새 단어를 다른 단어로 바꾼다 */
   function reshuffle() {
@@ -101,7 +106,7 @@ export function Study() {
       </header>
       {freshLeft > 0 && (
         <div className="study-tools">
-          <span className="small muted">새 단어는 매일 바뀌어요. 아는 단어면 '쉬움'을 눌러 넘기세요.</span>
+          <span className="small muted">{themeNote} 아는 단어면 '쉬움'을 눌러 넘기세요.</span>
           <button type="button" className="btn ghost sm" onClick={reshuffle}>
             <Icon name="refresh" size={16} /> 다른 새 단어로 바꾸기
           </button>
