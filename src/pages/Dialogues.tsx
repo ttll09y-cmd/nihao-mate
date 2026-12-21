@@ -26,10 +26,10 @@ export function DialogueList() {
       <div className="dlg-grid">
         {paginate(list, page).map((d) => (
           <Link key={d.id} to={`/dialogues/${d.id}`} className={`card dlg-item ${progress.dialogues[d.id] ? 'is-done' : ''}`}>
-            <span className="row-between"><span className="dlg-emoji" aria-hidden>{d.emoji}</span>{progress.dialogues[d.id] && <span className="badge">✓ 완료</span>}</span>
+            <span className="dlg-emoji" aria-hidden>{d.emoji}</span>
             <b>{d.title}</b>
             <span className="muted small" lang="zh-CN">{d.lines[0].zh}</span>
-            <span className="badge">HSK {d.level}</span>
+            <span className="row-wrap"><span className="badge">HSK {d.level}</span>{progress.dialogues[d.id] && <span className="badge tag">완료</span>}</span>
           </Link>
         ))}
       </div>

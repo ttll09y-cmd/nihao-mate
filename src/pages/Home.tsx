@@ -36,53 +36,59 @@ export function Home() {
   const weekPct = Math.min(1, rm.week / rm.goal.weeks)
 
   return (
-    <div className="page">
-      <header className="page-head">
-        <p className="muted small">{new Date().toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' })}</p>
-        <Link to="/settings" className="icon-btn" aria-label="설정"><Icon name="settings" size={20} /></Link>
+    <div className="page home">
+      <header className="home-head">
+        <div>
+          <p className="eyebrow">{new Date().toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' })}</p>
+          <h1>{rm.goal.title}</h1>
+          <p className="muted small">{Math.min(rm.week, rm.goal.weeks)}주차 / {rm.goal.weeks}주 코스</p>
+        </div>
+        <Link to="/settings" className="icon-btn" aria-label="설정"><Icon name="settings" size={22} /></Link>
       </header>
+
       <TeacherBubble event={doneCount === 3 ? 'done' : 'greet'} editLink />
 
-      <section className="hero">
-        <div className="hero-top">
+      <section className="card today">
+        <div className="today-head">
           <div>
-            <p className="hero-date">{rm.goal.emoji} {rm.goal.title} · {Math.min(rm.week, rm.goal.weeks)}주차 / {rm.goal.weeks}주</p>
-            <h1 className="hero-title">오늘의 코스 {doneCount}/3</h1>
+            <h2>오늘의 코스</h2>
+            <p className="muted small">{doneCount === 3 ? '오늘 할 일을 모두 끝냈어요' : `3단계 중 ${doneCount}단계 완료`}</p>
           </div>
-          <div className="streak-pill" title="연속 학습일"><Icon name="flame" size={16} /> {days}일</div>
-        </div>
-        <div className="hero-body">
           <svg className="ring" viewBox="0 0 100 100" role="img" aria-label={`오늘 ${minutes}분 학습, 목표 ${progress.settings.dailyMinutes}분`}>
             <circle cx="50" cy="50" r={R} className="ring-bg" />
             <circle cx="50" cy="50" r={R} className="ring-fg" strokeDasharray={C} strokeDashoffset={C * (1 - pct)} />
-            <text x="50" y="50" textAnchor="middle" className="ring-num">{minutes}</text>
-            <text x="50" y="66" textAnchor="middle" className="ring-sub">/ {progress.settings.dailyMinutes}분</text>
+            <text x="50" y="52" textAnchor="middle" className="ring-num">{minutes}</text>
+            <text x="50" y="68" textAnchor="middle" className="ring-sub">/ {progress.settings.dailyMinutes}분</text>
           </svg>
-          <ol className="course">
-            {steps.map((s, i) => (
-              <li key={s.to} className={s.done ? 'done' : ''}>
-                <Link to={s.to}>
-                  <span className="course-num">{s.done ? '✓' : i + 1}</span>
-                  <span className="course-text"><b>{s.title}</b><small>{s.sub}</small></span>
-                </Link>
-              </li>
-            ))}
-          </ol>
         </div>
+        <ol className="course">
+          {steps.map((s, i) => (
+            <li key={s.to} className={s.done ? 'done' : ''}>
+              <Link to={s.to}>
+                <span className="course-num">{s.done ? <Icon name="check" size={16} /> : i + 1}</span>
+                <span className="course-text"><b>{s.title}</b><small>{s.sub}</small></span>
+                <Icon name="next" size={18} className="course-go" />
+              </Link>
+            </li>
+          ))}
+        </ol>
         {nextStep ? (
-          <Link to={nextStep.to} className="hero-cta">
-            <span><b>{doneCount === 0 ? '오늘 코스 시작하기' : '이어서 하기'}</b><small>{nextStep.title}</small></span>
-            <Icon name="arrow" />
-          </Link>
+          <Link to={nextStep.to} className="btn primary big">{doneCount === 0 ? '오늘 코스 시작하기' : '이어서 하기'}</Link>
         ) : (
-          <div className="hero-cta done-cta"><span><b>오늘 코스 완료! 🎉</b><small>더 하고 싶다면 상황 미션이나 퀴즈를 해 보세요</small></span></div>
+          <Link to="/missions" className="btn ghost big">상황 미션 더 하기</Link>
         )}
       </section>
 
-      <section className="card goal-card-home">
+      <div className="kpis">
+        <div className="kpi"><Icon name="flame" size={20} className="kpi-icon flame" /><b className="num">{days}일</b><span>연속 학습</span></div>
+        <div className="kpi"><Icon name="target" size={20} className="kpi-icon" /><b className="num">{minutes}분</b><span>오늘 학습</span></div>
+        <div className="kpi"><Icon name="cards" size={20} className="kpi-icon" /><b className="num">{Object.keys(progress.cards).length}</b><span>배운 단어</span></div>
+      </div>
+
+      <Link to="/roadmap" className="card goal-card-home">
         <div className="row-between">
-          <p className="eyebrow">나의 로드맵</p>
-          <Link to="/roadmap" className="small">전체 보기 →</Link>
+          <h2>나의 로드맵</h2>
+          <Icon name="next" size={18} className="course-go" />
         </div>
         {rm.current ? (
           <>
@@ -90,15 +96,15 @@ export function Home() {
             <p className="goal-cando">“{rm.current.cando}”</p>
           </>
         ) : (
-          <p className="goal-now"><b>🎉 모든 마일스톤 완료! {rm.goal.pitch}</b></p>
+          <p className="goal-now"><b>모든 마일스톤 완료! {rm.goal.pitch}</b></p>
         )}
         <div className="dual-bar">
-          <div className="row-between small"><span>목표 달성</span><b>{Math.round(rm.overall * 100)}%</b></div>
+          <div className="row-between small"><span>목표 달성</span><b className="num">{Math.round(rm.overall * 100)}%</b></div>
           <div className="bar"><div className="bar-mastered" style={{ width: `${rm.overall * 100}%` }} /></div>
-          <div className="row-between small muted"><span>기간</span><span>{Math.min(rm.week, rm.goal.weeks)} / {rm.goal.weeks}주</span></div>
+          <div className="row-between small muted"><span>기간</span><span className="num">{Math.min(rm.week, rm.goal.weeks)} / {rm.goal.weeks}주</span></div>
           <div className="bar"><div className="bar-learned" style={{ width: `${weekPct * 100}%` }} /></div>
         </div>
-      </section>
+      </Link>
     </div>
   )
 }

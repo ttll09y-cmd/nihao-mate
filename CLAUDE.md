@@ -23,6 +23,7 @@
 - 30개 넘는 목록은 `components/Pagination.tsx` 사용.
 - 목표 로드맵은 `src/data/goals.ts`, 선생님 대사는 `src/data/teacher.ts`.
 - 아이콘은 `src/components/Icon.tsx`의 선 아이콘만 쓴다 (내비게이션·제목에 이모지 대신).
+- 화면 디자인은 `docs/DESIGN.md` v1.0 규칙(색·글자·간격 토큰, 버튼·카드 규칙, 접근성 체크리스트)을 따른다. 새 색·크기를 임의로 만들지 말고 `src/index.css` 맨 아래 v1.0 토큰·컴포넌트를 쓴다.
 - 롤플레이 대본·시험 문제를 추가하면 `src/data/roleplays.test.ts`, `src/lib/exam.test.ts`가 연결·정답 유효성을 검사한다.
 
 ## 진행 순서 (이 프로젝트의 합의된 작업 방식)

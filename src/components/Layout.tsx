@@ -4,6 +4,9 @@ import { GNB, sectionOf } from '../nav'
 import { useStore } from '../store'
 import { roadmapState } from '../lib/roadmap'
 
+/** 홈 묶음에 속한 화면의 상단 바 제목 */
+const PAGE_TITLE: Record<string, string> = { '/settings': '설정', '/roadmap': '나의 로드맵', '/teacher': '나의 선생님' }
+
 export function Layout() {
   const { pathname } = useLocation()
   const { progress } = useStore()
@@ -55,10 +58,13 @@ export function Layout() {
       <main className="main" key={pathname}>
         <div className="page-wrap">
           {pathname !== '/' && (
-            <button type="button" className="back-btn" onClick={goBack} aria-label="뒤로 가기">
-              <Icon name="back" size={20} />
-              <span>뒤로</span>
-            </button>
+            <div className="topbar">
+              <button type="button" className="topbar-back" onClick={goBack} aria-label="뒤로 가기">
+                <Icon name="chevron" size={24} />
+              </button>
+              <span className="topbar-title">{PAGE_TITLE[pathname] ?? section.label}</span>
+              <span className="topbar-side" aria-hidden />
+            </div>
           )}
           {section.tabs.length > 0 && !isDetail && (
             <div className="snb" role="tablist" aria-label={`${section.label} 하위 메뉴`}>

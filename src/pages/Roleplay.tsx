@@ -31,11 +31,11 @@ export function RoleplayList() {
           const rec = progress.roleplays[r.id]
           return (
             <Link key={r.id} to={`/missions/${r.id}`} className={`card dlg-item ${rec ? 'is-done' : ''}`}>
-              <span className="row-between"><span className="dlg-emoji" aria-hidden>{r.emoji}</span>{r.special && <span className="badge special">✨ 특화</span>}</span>
+              <span className="dlg-emoji" aria-hidden>{r.emoji}</span>
               <b>{r.title}</b>
               <span className="small muted">{r.goal}</span>
               <span className="row-between">
-                <span className="row-wrap"><span className="badge">HSK {r.level}</span><span className="badge tag">{TAG_KO[r.tag]}</span>{goal && r.tag === (goal === 'hsk' ? 'travel' : goal === 'dating' ? 'dating' : goal) && <span className="badge new">내 목표</span>}</span>
+                <span className="row-wrap">{r.special && <span className="badge special">특화</span>}<span className="badge">HSK {r.level}</span><span className="badge tag">{TAG_KO[r.tag]}</span>{goal && r.tag === (goal === 'hsk' ? 'travel' : goal === 'dating' ? 'dating' : goal) && <span className="badge new">내 목표</span>}</span>
                 <span className="small" aria-label={`최고 별점 ${rec?.best ?? 0}`}>{rec ? '⭐'.repeat(rec.best) + '☆'.repeat(3 - rec.best) : '☆☆☆'}</span>
               </span>
             </Link>
