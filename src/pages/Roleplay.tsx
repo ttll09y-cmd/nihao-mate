@@ -36,7 +36,7 @@ export function RoleplayList() {
               <span className="small muted">{r.goal}</span>
               <span className="row-between">
                 <span className="row-wrap">{r.special && <span className="badge special">특화</span>}<span className="badge">HSK {r.level}</span><span className="badge tag">{TAG_KO[r.tag]}</span>{goal && r.tag === (goal === 'hsk' ? 'travel' : goal === 'dating' ? 'dating' : goal) && <span className="badge new">내 목표</span>}</span>
-                <span className="small" aria-label={`최고 별점 ${rec?.best ?? 0}`}>{rec ? '⭐'.repeat(rec.best) + '☆'.repeat(3 - rec.best) : '☆☆☆'}</span>
+                <span className="stars" aria-label={`최고 별점 ${rec?.best ?? 0}`}>{'★'.repeat(rec?.best ?? 0) + '☆'.repeat(3 - (rec?.best ?? 0))}</span>
               </span>
             </Link>
           )
@@ -160,7 +160,7 @@ export function RoleplayPlay() {
       {node.end ? (
         <div className="card done-card">
           <TeacherBubble event={stars >= 2 ? 'done' : 'cheer'} compact />
-          <div className="big-emoji">{'⭐'.repeat(stars)}</div>
+          <div className="stars big" aria-label={`별 ${stars}개`}>{'★'.repeat(stars) + '☆'.repeat(3 - stars)}</div>
           <h2>{node.end}</h2>
           <p className="small muted">{scores.length ? `말하기 평균 ${Math.round(scores.reduce((a, b) => a + b, 0) / scores.length)}점` : '다음엔 🎤로 직접 말해서 별 3개에 도전해 보세요!'}</p>
           <div className="row-center">

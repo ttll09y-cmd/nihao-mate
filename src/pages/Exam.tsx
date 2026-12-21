@@ -259,7 +259,7 @@ export function Exam() {
           </section>
         ) : (
           <section className={`card result-hero ${result.passed ? 'pass' : 'fail'}`}>
-            <div className="big-emoji">{result.passed ? '🎉' : '💪'}</div>
+            {result.passed ? <span className="pass-seal">合格 · 합격권</span> : <div className="big-emoji">💪</div>}
             <div className="result-total"><b>{result.total}</b> / 300</div>
             <div className="result-verdict">{result.passed ? '합격권이에요!' : `합격까지 ${PASS_SCORE - result.total}점`}</div>
             <div className="section-scores">

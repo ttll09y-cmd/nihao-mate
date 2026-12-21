@@ -6,6 +6,7 @@
   --primary: #e23b3f; --primary-2: #e23b3f; --primary-press: #b92a2e; --primary-soft: #fdecec;
   --accent: #0e9f75; --accent-soft: #e2f6ef; --success: #0e9f75; --success-soft: #e2f6ef;
   --warn: #e58100; --info: #3366e0; --special: #7c5cd6;
+  --gold: #e0a526; --gold-ink: #8a5a00; --gold-soft: #fcf3dc;
   --t1: #e03e45; --t2: #e8890c; --t3: #2b9a48; --t4: #3657d6; --t5: #8a8f98;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s7: 32px; --s8: 40px;
   --radius: 20px; --radius-sm: 14px; --radius-xs: 10px; --radius-lg: 24px;
@@ -22,6 +23,7 @@
     --primary: #ff5d61; --primary-2: #ff5d61; --primary-press: #c8393d; --primary-soft: #3a1c1e;
     --accent: #2fd3a0; --accent-soft: #123127; --success: #2fd3a0; --success-soft: #123127;
     --warn: #ffb347; --info: #7c9bff; --special: #a88bff;
+    --gold: #f2c14e; --gold-ink: #f2c14e; --gold-soft: #3a2e12;
     --t1: #ff6b70; --t2: #ffa94d; --t3: #51cf66; --t4: #7c94ff; --t5: #adb5bd;
     --shadow: 0 1px 2px rgb(0 0 0 / .4);
     --shadow-lg: 0 8px 24px -8px rgb(0 0 0 / .7);
@@ -627,3 +629,17 @@ button.card.on, button.card.on:hover, .goal-card.on, .choice.on { box-shadow: 0 
 .dlg-item.is-done .dlg-emoji { background: var(--success-soft); }
 .home-head h1 + p { margin: 0; }
 .home-head .eyebrow { color: var(--muted); }
+
+/* 금색 포인트 (v1.1): 행운·성취 순간에만. 글자는 --gold-ink(대비 4.5:1 이상), 면·아이콘은 --gold */
+.brand-mark { color: var(--gold-soft) !important; box-shadow: inset 0 0 0 2px var(--gold) !important; }
+.kpi-icon.flame { color: var(--gold); }
+.kpi.streak { background: linear-gradient(160deg, var(--gold-soft), var(--surface) 70%); }
+.kpi.streak b { color: var(--gold-ink); }
+.today .ring.complete .ring-fg { stroke: var(--gold); }
+.today { box-shadow: inset 0 3px 0 var(--gold); }
+.badge.special { background: var(--gold-soft); color: var(--gold-ink); }
+.stars { color: var(--gold); letter-spacing: 2px; font-size: 15px; }
+.stars.big { font-size: 44px; letter-spacing: 6px; }
+.result-hero.pass { box-shadow: inset 0 0 0 2px var(--gold); }
+.result-hero.pass .result-verdict { color: var(--gold-ink); }
+.pass-seal { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; background: var(--gold-soft); color: var(--gold-ink); font-weight: 700; font-size: 14px; }

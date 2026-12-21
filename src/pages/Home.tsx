@@ -54,7 +54,7 @@ export function Home() {
             <h2>오늘의 코스</h2>
             <p className="muted small">{doneCount === 3 ? '오늘 할 일을 모두 끝냈어요' : `3단계 중 ${doneCount}단계 완료`}</p>
           </div>
-          <svg className="ring" viewBox="0 0 100 100" role="img" aria-label={`오늘 ${minutes}분 학습, 목표 ${progress.settings.dailyMinutes}분`}>
+          <svg className={`ring ${pct >= 1 ? 'complete' : ''}`} viewBox="0 0 100 100" role="img" aria-label={`오늘 ${minutes}분 학습, 목표 ${progress.settings.dailyMinutes}분`}>
             <circle cx="50" cy="50" r={R} className="ring-bg" />
             <circle cx="50" cy="50" r={R} className="ring-fg" strokeDasharray={C} strokeDashoffset={C * (1 - pct)} />
             <text x="50" y="52" textAnchor="middle" className="ring-num">{minutes}</text>
@@ -80,7 +80,7 @@ export function Home() {
       </section>
 
       <div className="kpis">
-        <div className="kpi"><Icon name="flame" size={20} className="kpi-icon flame" /><b className="num">{days}일</b><span>연속 학습</span></div>
+        <div className="kpi streak"><Icon name="flame" size={20} className="kpi-icon flame" /><b className="num">{days}일</b><span>연속 학습</span></div>
         <div className="kpi"><Icon name="target" size={20} className="kpi-icon" /><b className="num">{minutes}분</b><span>오늘 학습</span></div>
         <div className="kpi"><Icon name="cards" size={20} className="kpi-icon" /><b className="num">{Object.keys(progress.cards).length}</b><span>배운 단어</span></div>
       </div>
