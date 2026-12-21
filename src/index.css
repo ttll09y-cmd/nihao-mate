@@ -401,3 +401,15 @@ button.card.on, button.card.on:hover { border-color: var(--primary); box-shadow:
 .study-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0 12px; }
 .btn.sm { min-height: 38px; padding: 6px 14px; flex-direction: row; gap: 6px; font-size: .88rem; }
 .listening-hint { margin: 6px 0 0; text-align: center; }
+
+/* v0.4: 시험 대비 (실전 모의고사 · 영역별 훈련) */
+.real-toggle { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; }
+.real-toggle input { margin-top: 4px; width: 18px; height: 18px; }
+.grid-2 { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.grid-3 { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.grid-2 h3 { margin: 0 0 6px; }
+.drill-card { display: flex; flex-direction: column; gap: 6px; text-align: left; cursor: pointer; }
+.drill-card:hover { border-color: var(--primary); }
+.drill-feedback { margin-top: 14px; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--accent-soft); }
+.drill-feedback.ng { background: var(--primary-soft); }
+.drill-feedback p { margin: 6px 0 0; }

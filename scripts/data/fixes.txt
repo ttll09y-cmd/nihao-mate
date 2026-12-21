@@ -1,0 +1,71 @@
+# 단어 데이터 보정 (직접 검수, 2026-12-21)
+# fix|한자|올바른 병음            : 원본 병음 오류·대문자 교정
+# ko|한자|한국어 뜻               : 뜻 교정
+# add|급수|id|한자|병음|한국어 뜻  : 다음자·다의어를 별도 단어로 추가 (구 HSK 1~4급 1,200개 기준)
+fix|东西|dōng xi
+fix|都|dōu
+fix|读|dú
+fix|多少|duō shao
+fix|个|gè
+fix|几|jǐ
+fix|看|kàn
+fix|吗|ma
+fix|那|nà
+fix|上|shàng
+fix|听|tīng
+fix|喂|wèi
+fix|吧|ba
+fix|便宜|pián yi
+fix|得|de
+fix|告诉|gào su
+fix|号|hào
+fix|累|lèi
+fix|离|lí
+fix|妻子|qī zi
+fix|为|wèi
+fix|要|yào
+fix|着|zhe
+fix|还|hái
+fix|啊|a
+fix|差|chà
+fix|地方|dì fang
+fix|更|gèng
+fix|故事|gù shi
+fix|角|jiǎo
+fix|教|jiāo
+fix|鸟|niǎo
+fix|胖|pàng
+fix|骑|qí
+fix|万|wàn
+fix|场|chǎng
+fix|大夫|dài fu
+fix|弹|tán
+fix|底|dǐ
+fix|干|gàn
+fix|过|guò
+fix|汗|hàn
+fix|好处|hǎo chu
+fix|假|jiǎ
+fix|结果|jié guǒ
+fix|弄|nòng
+fix|狮子|shī zi
+fix|孙子|sūn zi
+fix|趟|tàng
+fix|行|xíng
+fix|页|yè
+fix|与|yǔ
+fix|脏|zāng
+fix|重点|zhòng diǎn
+ko|还|아직, 또, 더
+ko|得|~하는 정도가(구조조사)
+ko|只|단지, 오직
+ko|等|기다리다
+ko|对|맞다, ~에 대해
+ko|过|지나다, 건너다, (시간을) 보내다
+add|2|长·zhǎng|长|zhǎng|자라다, 생기다
+add|2|得·děi|得|děi|~해야 한다
+add|2|还·huán|还|huán|돌려주다, 갚다
+add|3|只·zhī|只|zhī|마리(동물 양사), 짝
+add|4|等·etc|等|děng|등, 따위
+add|4|对·pair|对|duì|쌍, 짝(양사)
+add|4|过·guo|过|guo|~한 적이 있다(경험 조사)

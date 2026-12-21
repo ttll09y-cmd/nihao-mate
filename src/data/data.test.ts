@@ -6,7 +6,7 @@ import { sentencePinyin } from '../lib/pinyin'
 
 describe('콘텐츠 데이터', () => {
   it('단어: HSK1~4 전부 한국어 뜻이 있음', () => {
-    expect(vocab.length).toBeGreaterThan(1100)
+    expect(vocab.length).toBe(1200)
     for (const w of vocab) {
       expect(w.ko, w.hanzi).not.toBe('')
       expect([1, 2, 3, 4]).toContain(w.level)

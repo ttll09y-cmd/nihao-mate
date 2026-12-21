@@ -17,12 +17,33 @@ export interface ExamItem {
 export const EXAM_MINUTES = 30
 export const PASS_SCORE = 180
 
-/** 한 번 응시 구성 (실제 HSK 4급 100문항을 약 1/3로 축소) */
+export type ExamMode = 'mini' | 'full'
+
+/** 미니 모의고사 (실제 HSK 4급 100문항을 약 1/3로 축소) */
 export const BLUEPRINT: Array<[ExamQ[], number]> = [
   [JUDGE, 5], [DIALOG, 5],
   [BLANK, 5], [ORDER, 3], [PASSAGE, 4],
   [ARRANGE, 4], [COMPOSE, 2],
 ]
+
+/** 실전 모의고사: 실제 시험 비율(듣기 45 · 독해 40 · 쓰기 15)에 가깝게 85문항 */
+export const FULL_BLUEPRINT: Array<[ExamQ[], number]> = [
+  [JUDGE, 10], [DIALOG, 20],
+  [BLANK, 10], [ORDER, 10], [PASSAGE, 20],
+  [ARRANGE, 10], [COMPOSE, 5],
+]
+
+export const MODE_INFO: Record<ExamMode, { minutes: number; blueprint: Array<[ExamQ[], number]> }> = {
+  mini: { minutes: EXAM_MINUTES, blueprint: BLUEPRINT },
+  full: { minutes: 90, blueprint: FULL_BLUEPRINT },
+}
+
+/** 영역별 집중 훈련 문제은행 */
+export const DRILL_BANK: Record<ExamSection, ExamQ[]> = {
+  listening: [...JUDGE, ...DIALOG],
+  reading: [...BLANK, ...ORDER, ...PASSAGE],
+  writing: [...ARRANGE, ...COMPOSE],
+}
 
 export function shuffle<T>(arr: T[], rand = Math.random): T[] {
   const a = [...arr]
@@ -43,16 +64,26 @@ function shuffledIndices(n: number, rand: () => number): number[] {
   return [...base].reverse()
 }
 
-export function buildExam(rand = Math.random): ExamItem[] {
+function toItem(q: ExamQ, rand: () => number): ExamItem {
+  if (q.kind === 'order') return { q, shuffled: shuffledIndices(q.parts.length, rand) }
+  if (q.kind === 'arrange') return { q, shuffled: shuffledIndices(q.tiles.length, rand) }
+  return { q }
+}
+
+export function buildExam(rand = Math.random, blueprint = BLUEPRINT): ExamItem[] {
   const items: ExamItem[] = []
-  for (const [bank, n] of BLUEPRINT) {
-    for (const q of shuffle(bank, rand).slice(0, n)) {
-      if (q.kind === 'order') items.push({ q, shuffled: shuffledIndices(q.parts.length, rand) })
-      else if (q.kind === 'arrange') items.push({ q, shuffled: shuffledIndices(q.tiles.length, rand) })
-      else items.push({ q })
-    }
+  for (const [bank, n] of blueprint) {
+    for (const q of shuffle(bank, rand).slice(0, n)) items.push(toItem(q, rand))
   }
   return items
+}
+
+/** 영역별 집중 훈련: 한 영역에서 n문항 (유형 순서대로 정렬) */
+export function buildDrill(section: ExamSection, n = 10, rand = Math.random): ExamItem[] {
+  const bank = DRILL_BANK[section]
+  const picked = shuffle(bank, rand).slice(0, n)
+  picked.sort((a, b) => bank.indexOf(a) - bank.indexOf(b))
+  return picked.map((q) => toItem(q, rand))
 }
 
 const clean = (s: string) => s.replace(/[\s，。！？、,.!?]/g, '')

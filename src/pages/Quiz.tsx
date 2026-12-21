@@ -19,7 +19,7 @@ function shuffle<T>(arr: T[]): T[] {
 
 function makeQuestion(pool: Word[]): { answer: Word; options: Word[] } {
   const answer = pool[Math.floor(Math.random() * pool.length)]
-  const sameLevel = VOCAB.filter((w) => w.level === answer.level && w.id !== answer.id && w.ko !== answer.ko)
+  const sameLevel = VOCAB.filter((w) => w.level === answer.level && w.hanzi !== answer.hanzi && w.ko !== answer.ko)
   const options = shuffle([answer, ...shuffle(sameLevel).slice(0, 3)])
   return { answer, options }
 }

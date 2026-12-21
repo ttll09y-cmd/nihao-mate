@@ -54,3 +54,26 @@ describe('모의고사', () => {
     expect(isCorrect(item, { text: '他在看书。', self: true })).toBe(false)
   })
 })
+
+import { buildDrill, DRILL_BANK, FULL_BLUEPRINT } from './exam'
+import { SECTION_OF } from '../data/exam/types'
+describe('실전 모의고사 · 영역별 훈련 (v0.4)', () => {
+  it('실전 모의고사는 85문항, 문제은행이 충분함', () => {
+    for (const [bank, n] of FULL_BLUEPRINT) expect(bank.length).toBeGreaterThanOrEqual(n)
+    expect(buildExam(seeded(3), FULL_BLUEPRINT)).toHaveLength(85)
+  })
+  it('훈련은 한 영역에서만 10문항', () => {
+    for (const sec of ['listening', 'reading', 'writing'] as const) {
+      const items = buildDrill(sec, 10, seeded(5))
+      expect(items).toHaveLength(10)
+      expect(items.every((it) => SECTION_OF[it.q.kind] === sec)).toBe(true)
+      expect(DRILL_BANK[sec].length).toBeGreaterThanOrEqual(26)
+    }
+  })
+  it('어순 배열 대체 정답도 인정', () => {
+    const q = ARRANGE.find((a) => a.id === 'a16')!
+    const item = { q, shuffled: q.tiles.map((_, i) => i) }
+    // 一边跑步 一边听音乐 순서 (원래 인덱스 0,1,4,3,2)
+    expect(isCorrect(item, [0, 1, 4, 3, 2])).toBe(true)
+  })
+})
