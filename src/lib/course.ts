@@ -10,7 +10,7 @@ export const GOAL_TAGS: Record<GoalId, RoleTag[]> = {
   travel: ['travel', 'survival'],
   dating: ['dating'],
   business: ['business'],
-  hsk: [],
+  hsk: ['daily'],
 }
 
 function goalMissionIds(goal: Goal): string[] {

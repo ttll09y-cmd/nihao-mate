@@ -1,4 +1,8 @@
 import type { Level } from '../types'
+import { lengthen } from './missions/extend'
+import { DATING_MISSIONS } from './missions/dating'
+import { BUSINESS_MISSIONS } from './missions/business'
+import { TRAVEL_MISSIONS } from './missions/travel'
 
 // AI 없는 분기형 롤플레이 대본 (ADR 0008). 상대(npc) 대사 → 내 대답 선택지 → 다음 장면.
 export interface RoleOption {
@@ -14,9 +18,9 @@ export interface RoleNode {
   end?: string
 }
 
-export type RoleTag = 'travel' | 'dating' | 'survival' | 'business'
+export type RoleTag = 'travel' | 'dating' | 'survival' | 'business' | 'daily'
 
-export const TAG_KO: Record<RoleTag, string> = { travel: '여행', dating: '친구·썸', survival: '생존', business: '비즈니스' }
+export const TAG_KO: Record<RoleTag, string> = { travel: '여행', dating: '친구·썸', survival: '생존', business: '비즈니스', daily: '중국 생활' }
 
 export interface Roleplay {
   id: string
@@ -32,7 +36,7 @@ export interface Roleplay {
   nodes: Record<string, RoleNode>
 }
 
-export const ROLEPLAYS: Roleplay[] = [
+const CLASSIC: Roleplay[] = [
   {
     id: 'rp-restaurant', tag: 'travel', level: 1, emoji: '🍜', title: '식당 주문', role: '나: 손님 · 상대: 종업원',
     goal: '자리에 앉아 음식과 음료를 주문하고 계산까지 해 보세요.',
@@ -474,3 +478,6 @@ export const ROLEPLAYS: Roleplay[] = [
     },
   },
 ]
+
+/** 전체 상황 미션: v0.3 미션(8번 이상으로 늘림) + v0.6 새 미션 26개 */
+export const ROLEPLAYS: Roleplay[] = [...CLASSIC.map(lengthen), ...TRAVEL_MISSIONS, ...DATING_MISSIONS, ...BUSINESS_MISSIONS]

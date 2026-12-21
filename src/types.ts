@@ -59,6 +59,8 @@ export interface ExamRecord {
 export interface RoleplayRecord {
   done: number
   best: number
+  /** 깬 가장 높은 난이도 (1 쉬움 · 2 보통 · 3 어려움). v3 이전 기록엔 없음 → 1로 본다 */
+  top?: number
 }
 
 export type GoalId = 'travel' | 'dating' | 'business' | 'hsk'

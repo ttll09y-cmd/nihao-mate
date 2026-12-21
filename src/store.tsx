@@ -17,7 +17,7 @@ interface Store {
   log(delta: Partial<DayLog>): void
   setSettings(s: Partial<Settings>): void
   saveExam(r: ExamRecord): void
-  saveRoleplay(id: string, stars: number): void
+  saveRoleplay(id: string, stars: number, difficulty?: number): void
   completeDialogue(id: string): void
   importJson(text: string): boolean
   reset(): void
@@ -70,14 +70,14 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     setProgress((p) => ({ ...p, exams: [...p.exams, r].slice(-30) }))
   }, [])
 
-  const saveRoleplay = useCallback((id: string, stars: number) => {
+  const saveRoleplay = useCallback((id: string, stars: number, difficulty = 1) => {
     setProgress((p) => {
       const cur = p.roleplays[id] ?? { done: 0, best: 0 }
       const d = today()
       const day = p.days[d] ?? emptyDay()
       return {
         ...p,
-        roleplays: { ...p.roleplays, [id]: { done: cur.done + 1, best: Math.max(cur.best, stars) } },
+        roleplays: { ...p.roleplays, [id]: { done: cur.done + 1, best: Math.max(cur.best, stars), top: Math.max(cur.top ?? 1, difficulty) } },
         days: { ...p.days, [d]: { ...day, missions: day.missions + 1 } },
       }
     })
