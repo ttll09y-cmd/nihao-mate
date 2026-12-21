@@ -86,8 +86,16 @@ export interface Settings {
   teacher: TeacherConfig
 }
 
+/** 번역 화면에서 저장한 문장 (ADR 0011) */
+export interface SavedPhrase {
+  zh: string
+  ko: string
+  /** 저장한 날짜 YYYY-MM-DD */
+  date: string
+}
+
 export interface Progress {
-  version: 3
+  version: 4
   cards: Record<string, CardState>
   days: Record<string, DayLog>
   settings: Settings
@@ -95,4 +103,6 @@ export interface Progress {
   roleplays: Record<string, RoleplayRecord>
   /** 회화 id → 마지막으로 완료한 날짜 */
   dialogues: Record<string, string>
+  /** v4: 번역에서 저장한 문장 (최신이 앞) */
+  phrases: SavedPhrase[]
 }

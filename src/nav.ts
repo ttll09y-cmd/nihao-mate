@@ -11,9 +11,10 @@ export const GNB: Gnb[] = [
     { to: '/pronunciation', label: '발음' },
     { to: '/dictionary', label: '사전' },
   ] },
-  { id: 'speak', to: '/missions', icon: 'chat', label: '말하기', desc: '상황 미션·회화', tabs: [
+  { id: 'speak', to: '/missions', icon: 'chat', label: '말하기', desc: '상황 미션·회화·번역', tabs: [
     { to: '/missions', label: '상황 미션' },
     { to: '/dialogues', label: '회화' },
+    { to: '/translate', label: '번역' },
   ] },
   { id: 'check', to: '/quiz', icon: 'chart', label: '실력', desc: '퀴즈·시험·통계', tabs: [
     { to: '/quiz', label: '퀴즈' },

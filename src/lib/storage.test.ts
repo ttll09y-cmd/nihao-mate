@@ -23,7 +23,8 @@ describe('v1 → v3 마이그레이션', () => {
       settings: { newPerDay: 15 },
     }
     const p = parseProgress(JSON.stringify(v1))
-    expect(p.version).toBe(3)
+    expect(p.version).toBe(4)
+    expect(p.phrases).toEqual([])
     expect(p.settings.goal).toBe('')
     expect(p.settings.teacher.personality).toBe('kind')
     expect(p.cards['爱'].interval).toBe(3)
@@ -31,5 +32,13 @@ describe('v1 → v3 마이그레이션', () => {
     expect(p.exams).toEqual([])
     expect(p.roleplays).toEqual({})
     expect(p.settings.newPerDay).toBe(15)
+  })
+})
+
+describe('v3 → v4 마이그레이션 (번역 저장 문장)', () => {
+  it('v3 데이터에는 빈 문장 목록을 붙이고, v4 문장은 그대로 읽는다', () => {
+    expect(parseProgress(JSON.stringify({ version: 3, cards: {}, days: {} })).phrases).toEqual([])
+    const saved = [{ zh: '你好', ko: '안녕하세요', date: '2026-12-21' }, { bad: 1 }]
+    expect(parseProgress(JSON.stringify({ version: 4, cards: {}, days: {}, phrases: saved })).phrases).toEqual([saved[0]])
   })
 })

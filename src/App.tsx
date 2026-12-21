@@ -14,6 +14,7 @@ import { TeacherPage } from './pages/Teacher'
 import { Roadmap } from './pages/Roadmap'
 import { Exam } from './pages/Exam'
 import { RoleplayList, RoleplayPlay } from './pages/Roleplay'
+import { Translate } from './pages/Translate'
 
 export default function App() {
   return (
@@ -37,6 +38,7 @@ export default function App() {
             <Route path="exam" element={<Exam />} />
             <Route path="missions" element={<RoleplayList />} />
             <Route path="missions/:id" element={<RoleplayPlay />} />
+            <Route path="translate" element={<Translate />} />
             <Route path="roleplay" element={<Navigate to="/missions" replace />} />
             <Route path="*" element={<Home />} />
           </Route>

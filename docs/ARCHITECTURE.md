@@ -36,6 +36,8 @@ Progress  { version, cards: Record<id, CardState>, days: Record<date, {seconds, 
 1. **오늘의 학습**: due ≤ 오늘인 카드 + 새 카드(하루 한도, 급수 순) → 카드 화면 → 평가(1~4) → `srs.review()` → 저장.
 2. **말하기**: 🎤 → `recognize()` (interimResults, 최대 8초) → 결과 텍스트 → `compare(target, heard)` → 글자별 정오 + 병음 성조 비교 → 점수.
 3. **듣기**: `speak(text, {rate})` — zh-CN 음성 우선 선택, 없으면 lang만 지정.
+4. **번역** (`/translate`): 음성(`listen({lang})`)·입력 → `lib/translate.ts` 마이메모리 API → 실패 시 앱 문장 유사도 매칭 → 병음·듣기 → `savePhrase()` (문장 저장 + 문장 속 HSK 단어 복습 카드).
+5. **사진 번역**: 사진 → 영역 자르기 → `lib/ocr.ts` (tesseract.js 지연 로딩, `public/ocr/` 같은 사이트 파일, 서비스워커 캐시 우선) → 글자 수정 → 4번 번역.
 
 ## ADR 목록
 - [0001 무료로만 운영 (서버·유료 API 없음)](adr/0001-free-only.md)
@@ -47,3 +49,6 @@ Progress  { version, cards: Record<id, CardState>, days: Record<date, {seconds, 
 - [0007 단어 데이터: 오픈 HSK 목록 + 직접 쓴 한국어 뜻, 병음은 pinyin-pro](adr/0007-content-data.md)
 - [0008 v0.2: 저장 구조 v2, 모의고사·롤플레이는 정적 작성 콘텐츠](adr/0008-v2-storage-and-exam-roleplay.md)
 - [0009 v0.3: GNB 4개 + SNB, 목표 기반 로드맵, 템플릿형 선생님 페르소나](adr/0009-ia-goals-teacher.md)
+- [0010 상황 미션 대본 형식과 난이도 3단계](adr/0010-mission-script-difficulty.md)
+- [0011 한↔중 번역: 무료 번역 API + 앱 문장 폴백, 저장 v4](adr/0011-translation.md)
+- [0012 사진 번역: 기기 안 글자 인식(tesseract.js)](adr/0012-photo-ocr.md)

@@ -14,6 +14,7 @@
 ## 명령어
 - `npm run dev` 개발 서버 · `npm run build` 빌드 · `npm test` 테스트 · `npm run check` 전체 검사
 - 단어 데이터 재생성: `node scripts/build-vocab.mjs` (원본: `scripts/data/`)
+- 사진 번역 글자 인식 파일은 `scripts/copy-ocr.mjs`가 dev/build 전에 `public/ocr/`로 복사 (깃 제외, ADR 0012)
 
 ## 구조
 - `docs/PRD.md` 요구사항 · `docs/ARCHITECTURE.md` 구조 · `docs/adr/` 결정 기록 · `docs/DESIGN.md` 디자인 시스템

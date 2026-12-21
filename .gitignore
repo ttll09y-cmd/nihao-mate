@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# 사진 번역 글자 인식 파일 (scripts/copy-ocr.mjs 가 복사)
+public/ocr

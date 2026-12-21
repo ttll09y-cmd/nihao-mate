@@ -79,11 +79,13 @@ export function listen(handlers: {
   onInterim?: (text: string) => void
   onDone: (text: string, candidates: string[]) => void
   onError?: (message: string) => void
+  /** 듣는 언어 (기본 중국어). 번역에서 한국어 입력에 'ko-KR' */
+  lang?: 'zh-CN' | 'ko-KR'
 }): Listener | null {
   const C = ctor()
   if (!C) return null
   const rec = new C()
-  rec.lang = 'zh-CN'
+  rec.lang = handlers.lang ?? 'zh-CN'
   rec.interimResults = true
   rec.continuous = true
   rec.maxAlternatives = 5

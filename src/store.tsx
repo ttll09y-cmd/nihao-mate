@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import type { DayLog, ExamRecord, Progress, Settings, Word } from './types'
+import type { DayLog, ExamRecord, Progress, SavedPhrase, Settings, Word } from './types'
 import { emptyDay, emptyProgress, loadProgress, parseProgress, saveProgress } from './lib/storage'
 import { isDue, newCard, review, type Grade } from './lib/srs'
 import { today } from './lib/date'
@@ -19,6 +19,9 @@ interface Store {
   saveExam(r: ExamRecord): void
   saveRoleplay(id: string, stars: number, difficulty?: number): void
   completeDialogue(id: string): void
+  /** 번역 문장 저장 + 문장 속 HSK 단어를 복습 카드에 추가 (ADR 0011). 새로 추가된 단어 수를 돌려준다 */
+  savePhrase(p: Omit<SavedPhrase, 'date'>, wordIds: string[]): number
+  removePhrase(zh: string): void
   importJson(text: string): boolean
   reset(): void
 }
@@ -91,6 +94,22 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     })
   }, [])
 
+  const savePhrase = useCallback((ph: Omit<SavedPhrase, 'date'>, wordIds: string[]) => {
+    const d = today()
+    const fresh = wordIds.filter((id) => !progress.cards[id])
+    setProgress((p) => {
+      const cards = { ...p.cards }
+      for (const id of wordIds) if (!cards[id]) cards[id] = newCard(id, d)
+      const phrases = [{ ...ph, date: d }, ...p.phrases.filter((x) => x.zh !== ph.zh)].slice(0, 300)
+      return { ...p, cards, phrases }
+    })
+    return fresh.length
+  }, [progress.cards])
+
+  const removePhrase = useCallback((zh: string) => {
+    setProgress((p) => ({ ...p, phrases: p.phrases.filter((x) => x.zh !== zh) }))
+  }, [])
+
   const importJson = useCallback((text: string) => {
     const parsed = parseProgress(text)
     if (Object.keys(parsed.cards).length === 0 && Object.keys(parsed.days).length === 0) return false
@@ -101,8 +120,8 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   const reset = useCallback(() => setProgress(emptyProgress()), [])
 
   const value = useMemo<Store>(
-    () => ({ progress, todayLog: progress.days[today()] ?? emptyDay(), grade, log, setSettings, saveExam, saveRoleplay, completeDialogue, importJson, reset }),
-    [progress, grade, log, setSettings, saveExam, saveRoleplay, completeDialogue, importJson, reset],
+    () => ({ progress, todayLog: progress.days[today()] ?? emptyDay(), grade, log, setSettings, saveExam, saveRoleplay, completeDialogue, savePhrase, removePhrase, importJson, reset }),
+    [progress, grade, log, setSettings, saveExam, saveRoleplay, completeDialogue, savePhrase, removePhrase, importJson, reset],
   )
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }

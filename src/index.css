@@ -643,3 +643,25 @@ button.card.on, button.card.on:hover, .goal-card.on, .choice.on { box-shadow: 0 
 .result-hero.pass { box-shadow: inset 0 0 0 2px var(--gold); }
 .result-hero.pass .result-verdict { color: var(--gold-ink); }
 .pass-seal { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; background: var(--gold-soft); color: var(--gold-ink); font-weight: 700; font-size: 14px; }
+
+/* ===== 번역 (v1.2, ADR 0011·0012) ===== */
+.tr-box { display: flex; flex-direction: column; gap: var(--s3); }
+.tr-dir { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
+.tr-lang { flex: 1; text-align: center; font-weight: 700; }
+.tr-actions { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
+.tr-actions .btn { flex: 1; min-width: 140px; cursor: pointer; }
+.tr-result { display: flex; flex-direction: column; gap: var(--s3); }
+.tr-zh { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s2); }
+.tr-play { display: flex; gap: var(--s1); flex-shrink: 0; }
+.tr-ko { font-size: 1.1rem; font-weight: 600; margin: 0; }
+.tr-note { background: var(--gold-soft); color: var(--gold-ink); border-radius: var(--radius-sm); padding: var(--s2) var(--s3); margin: 0; }
+.tr-notice { border-left: 4px solid var(--gold); }
+.tr-notice p { margin: 0 0 var(--s1); }
+.tr-alts, .tr-words { display: flex; flex-direction: column; gap: var(--s1); }
+.tr-alts .option { text-align: left; }
+.chip.static { cursor: default; }
+.crop-wrap { position: relative; border-radius: var(--radius-sm); overflow: hidden; background: var(--surface-2); }
+.crop-canvas { display: block; width: 100%; height: auto; touch-action: none; cursor: crosshair; }
+.crop-box { position: absolute; border: 2px solid var(--primary); box-shadow: 0 0 0 9999px rgb(0 0 0 / 0.45); pointer-events: none; border-radius: 4px; }
+.ocr-progress .bar { height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.ocr-progress .bar span { display: block; height: 100%; background: var(--primary); transition: width var(--dur-fast) var(--ease); }
