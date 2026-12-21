@@ -110,12 +110,12 @@ export function RoleplayPlay() {
     recRef.current = listen({
       onInterim: setHeard,
       onError: setMsg,
-      onDone: (text) => {
+      onDone: (text, candidates) => {
         setListening(false)
         recRef.current = null
         if (!text) return
         setHeard(text)
-        const m = bestMatch(text, options.map((o) => o.zh))
+        const m = bestMatch(candidates, options.map((o) => o.zh))
         if (m.index >= 0) {
           log({ spoken: 1, speakScore: m.score })
           choose(options[m.index], m.score)
@@ -136,7 +136,6 @@ export function RoleplayPlay() {
     <div className="page">
       <header className="page-head">
         <div>
-          <Link to="/missions" className="small">← 상황 미션 목록</Link>
           <h1>{rp.emoji} {rp.title}</h1>
           <p className="small muted">{rp.role} · 🎯 {rp.goal}</p>
         </div>
@@ -186,7 +185,7 @@ export function RoleplayPlay() {
           {sttSupported() ? (
             <div className="practice">
               <button type="button" className={`mic ${listening ? 'on' : ''}`} onClick={() => (listening ? recRef.current?.stop() : startListen())}>
-                {listening ? '⏹️ 듣는 중… (탭하면 끝)' : '🎤 말해서 대답하기'}
+                {listening ? '⏹️ 다 말했어요' : '🎤 말해서 대답하기'}
               </button>
               {heard && <p className="muted" lang="zh-CN">{heard}</p>}
               {msg && <p className="err-text small">{msg}</p>}

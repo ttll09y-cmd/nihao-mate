@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { listen, sttSupported, type Listener } from '../lib/recognize'
-import { compare, type CompareResult } from '../lib/compare'
+import { compareBest, type CompareResult } from '../lib/compare'
 import { sentencePinyin } from '../lib/pinyin'
 import { Sentence } from './Sentence'
 import { useStore } from '../store'
@@ -42,12 +42,12 @@ export function SpeakPractice({ target, compact = false, onScore }: { target: st
     ref.current = listen({
       onInterim: setHeard,
       onError: setError,
-      onDone: (text) => {
+      onDone: (text, candidates) => {
         setState('idle')
         ref.current = null
         if (!text) return
-        setHeard(text)
-        const r = compare(target, text)
+        const r = compareBest(target, candidates)
+        setHeard(r.heard)
         setResult(r)
         log({ spoken: 1, speakScore: r.score })
         setTeacherLine(teacherSay(r.score >= 80 ? 'correct' : 'wrong', false).ko)
@@ -66,8 +66,9 @@ export function SpeakPractice({ target, compact = false, onScore }: { target: st
         aria-label={state === 'listening' ? '녹음 멈추기' : '말해보기'}
         onClick={() => (state === 'listening' ? ref.current?.stop() : start())}
       >
-        {state === 'listening' ? '⏹️ 듣는 중… (탭하면 끝)' : '🎤 말해보기'}
+        {state === 'listening' ? '⏹️ 다 말했어요' : '🎤 말해보기'}
       </button>
+      {state === 'listening' && <p className="small muted listening-hint">천천히 말해도 괜찮아요. 말을 멈추면 2~3초 뒤 자동으로 채점해요.</p>}
       {error && <p className="err-text small">{error}</p>}
       {state === 'listening' && heard && <p className="muted" lang="zh-CN">{heard}</p>}
       {result && (
@@ -86,7 +87,7 @@ export function SpeakPractice({ target, compact = false, onScore }: { target: st
             내가 말한 것: <span lang="zh-CN">{heard}</span> <span className="pinyin">({sentencePinyin(heard)})</span>
           </p>
           <p className="legend small">
-            <span className="mark-ok">맞음</span> <span className="mark-tone">성조 틀림</span> <span className="mark-miss">빠짐/다름</span>
+            <span className="mark-ok">맞음</span> <span className="mark-tone">성조 다름</span> <span className="mark-near">비슷한 소리</span> <span className="mark-miss">빠짐/다름</span>
           </p>
         </div>
       )}

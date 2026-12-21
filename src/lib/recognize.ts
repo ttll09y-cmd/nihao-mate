@@ -1,7 +1,8 @@
 /** 말하기: 브라우저 SpeechRecognition (ADR 0003) */
 interface RecognitionResultLike {
   readonly isFinal: boolean
-  readonly 0: { transcript: string }
+  readonly length: number
+  readonly [index: number]: { transcript: string; confidence?: number }
 }
 interface RecognitionEventLike {
   readonly resultIndex: number
@@ -42,10 +43,41 @@ export interface Listener {
   stop(): void
 }
 
-/** 녹음 시작. interim 은 말하는 도중 결과, done 은 최종 결과(빈 문자열 가능). */
+/** 말이 끝난 뒤 이만큼 조용하면 자동으로 끝낸다 */
+export const SILENCE_MS = 2500
+/** 아직 아무 말도 안 했을 때 기다리는 시간 */
+export const WAIT_FIRST_MS = 8000
+/** 한 번에 최대로 듣는 시간 */
+export const MAX_MS = 20000
+
+/**
+ * 결과 목록 → 후보 문장들. 후보 k 는 각 구간의 k번째 대안을 이어 붙인 것.
+ * 일부 안드로이드 크롬은 연속 모드에서 앞 구간을 되풀이해 돌려주므로, 앞 내용으로 시작하면 덮어쓴다.
+ */
+export function joinResults(results: ArrayLike<RecognitionResultLike>, maxAlt = 5): string[] {
+  const out: string[] = []
+  let alts = 1
+  for (let i = 0; i < results.length; i++) alts = Math.max(alts, Math.min(maxAlt, results[i].length))
+  for (let k = 0; k < alts; k++) {
+    let text = ''
+    for (let i = 0; i < results.length; i++) {
+      const r = results[i]
+      const piece = (r[k] ?? r[0])?.transcript.trim() ?? ''
+      if (!piece) continue
+      text = text && piece.startsWith(text) ? piece : text + piece
+    }
+    if (text && !out.includes(text)) out.push(text)
+  }
+  return out
+}
+
+/**
+ * 녹음 시작. 연속 모드로 듣다가 말이 끝나고 잠깐 조용하면(또는 버튼으로) 끝낸다.
+ * onDone(text, candidates): text 는 가장 유력한 문장, candidates 는 다른 인식 후보까지 포함(채점 시 가장 높은 점수 사용).
+ */
 export function listen(handlers: {
   onInterim?: (text: string) => void
-  onDone: (text: string) => void
+  onDone: (text: string, candidates: string[]) => void
   onError?: (message: string) => void
 }): Listener | null {
   const C = ctor()
@@ -53,31 +85,40 @@ export function listen(handlers: {
   const rec = new C()
   rec.lang = 'zh-CN'
   rec.interimResults = true
-  rec.continuous = false
-  rec.maxAlternatives = 1
-  let finalText = ''
-  let latest = ''
+  rec.continuous = true
+  rec.maxAlternatives = 5
+  let candidates: string[] = []
+  let silence: ReturnType<typeof setTimeout> | undefined
+  let ended = false
+  let cap: ReturnType<typeof setTimeout> | undefined
+  const finish = () => {
+    if (ended) return
+    ended = true
+    rec.stop()
+  }
+  const arm = (ms: number) => {
+    clearTimeout(silence)
+    silence = setTimeout(finish, ms)
+  }
   rec.onresult = (e) => {
-    let interim = ''
-    for (let i = e.resultIndex; i < e.results.length; i++) {
-      const r = e.results[i]
-      if (r.isFinal) finalText += r[0].transcript
-      else interim += r[0].transcript
-    }
-    latest = finalText + interim
-    handlers.onInterim?.(latest)
+    candidates = joinResults(e.results)
+    handlers.onInterim?.(candidates[0] ?? '')
+    arm(SILENCE_MS)
   }
   rec.onerror = (e) => {
+    // 연속 모드에서 잠깐 조용한 것은 오류로 보지 않는다 (이미 들은 말이 있으면)
+    if (e.error === 'no-speech' && candidates.length) return
     const msg = ERROR_KO[e.error] ?? `음성인식 오류: ${e.error}`
     if (msg) handlers.onError?.(msg)
   }
-  rec.onend = () => handlers.onDone(finalText || latest)
-  const timer = setTimeout(() => rec.stop(), 10000)
-  rec.start()
-  return {
-    stop() {
-      clearTimeout(timer)
-      rec.stop()
-    },
+  rec.onend = () => {
+    ended = true
+    clearTimeout(silence)
+    clearTimeout(cap)
+    handlers.onDone(candidates[0] ?? '', candidates)
   }
+  arm(WAIT_FIRST_MS)
+  cap = setTimeout(finish, MAX_MS)
+  rec.start()
+  return { stop: finish }
 }

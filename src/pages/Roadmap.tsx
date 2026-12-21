@@ -20,7 +20,6 @@ export function Roadmap() {
     <div className="page">
       <header className="page-head">
         <div>
-          <Link to="/" className="small">← 홈</Link>
           <h1>{rm.goal.emoji} {rm.goal.title}</h1>
           <p className="muted small">{rm.goal.pitch} · 지금 {Math.min(rm.week, rm.goal.weeks)}주차</p>
         </div>

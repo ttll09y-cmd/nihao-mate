@@ -164,8 +164,8 @@ button.card { text-align: left; }
 .sentence { font-size: 1.5rem; line-height: 2.3; }
 .sentence ruby { ruby-position: over; margin: 0 1px; border-radius: 4px; }
 .sentence rt { font-family: var(--font-ko); font-size: .55em; font-weight: 500; }
-.mark-ok { color: var(--accent); } .mark-tone { color: var(--warn); } .mark-miss { color: var(--primary); text-decoration: underline wavy; }
-.sentence .mark-ok, .sentence .mark-tone, .sentence .mark-miss { background: color-mix(in srgb, currentColor 10%, transparent); }
+.mark-ok { color: var(--accent); } .mark-tone { color: var(--warn); } .mark-near { color: #7c5cd6; } .mark-miss { color: var(--primary); text-decoration: underline wavy; }
+.sentence .mark-ok, .sentence .mark-tone, .sentence .mark-near, .sentence .mark-miss { background: color-mix(in srgb, currentColor 10%, transparent); }
 .legend span { margin-right: 10px; }
 
 /* pronunciation */
@@ -394,3 +394,10 @@ textarea.search { resize: vertical; font-family: var(--font-zh); }
 @media (max-width: 420px) { .hero-body { flex-direction: column; align-items: stretch; } .hero-body .ring { align-self: center; } }
 button.card.on, button.card.on:hover { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary) inset, var(--shadow); }
 .hero > * { position: relative; z-index: 1; }
+
+/* v0.3.1: 뒤로가기 · 새 단어 바꾸기 · 듣는 중 안내 */
+.back-btn { display: inline-flex; align-self: flex-start; width: fit-content; align-items: center; gap: 4px; min-height: 40px; padding: 6px 12px 6px 8px; margin-bottom: 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text); font-weight: 600; font-size: .9rem; cursor: pointer; }
+.back-btn:hover { background: var(--surface-2); }
+.study-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0 12px; }
+.btn.sm { min-height: 38px; padding: 6px 14px; flex-direction: row; gap: 6px; font-size: .88rem; }
+.listening-hint { margin: 6px 0 0; text-align: center; }

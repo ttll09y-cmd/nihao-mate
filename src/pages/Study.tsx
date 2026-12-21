@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { buildQueue, useStore } from '../store'
+import { buildQueue, pickFresh, useStore } from '../store'
 import type { Word } from '../types'
 import { newCard, previewInterval, type Grade } from '../lib/srs'
 import { today } from '../lib/date'
@@ -9,6 +9,7 @@ import { Pinyin } from '../components/Pinyin'
 import { SpeakButton } from '../components/SpeakButton'
 import { SpeakPractice } from '../components/SpeakPractice'
 import { TeacherBubble } from '../components/Teacher'
+import { Icon } from '../components/Icon'
 
 const GRADES: Array<{ g: Grade; label: string; cls: string }> = [
   { g: 1, label: '다시', cls: 'again' },
@@ -25,7 +26,22 @@ export function Study() {
   })
   const [flipped, setFlipped] = useState(false)
   const [done, setDone] = useState(0)
+  const [salt, setSalt] = useState(0)
   const current = queue[0]
+  const freshLeft = queue.filter((q) => q.isNew).length
+
+  /** 아직 안 본 새 단어를 다른 단어로 바꾼다 */
+  function reshuffle() {
+    const next = salt + 1
+    setSalt(next)
+    setFlipped(false)
+    setQueue((q) => {
+      const keep = q.filter((x) => !x.isNew)
+      const exclude = new Set(q.filter((x) => x.isNew).map((x) => x.word.id))
+      const fresh = pickFresh(progress, q.length - keep.length, today(), next, exclude)
+      return [...keep, ...fresh.map((word) => ({ word, isNew: true }))]
+    })
+  }
 
   useEffect(() => {
     if (current) speak(current.word.hanzi)
@@ -83,6 +99,14 @@ export function Study() {
         <h1>오늘의 학습</h1>
         <span className="muted small">남은 카드 {queue.length}</span>
       </header>
+      {freshLeft > 0 && (
+        <div className="study-tools">
+          <span className="small muted">새 단어는 매일 바뀌어요. 아는 단어면 '쉬움'을 눌러 넘기세요.</span>
+          <button type="button" className="btn ghost sm" onClick={reshuffle}>
+            <Icon name="refresh" size={16} /> 다른 새 단어로 바꾸기
+          </button>
+        </div>
+      )}
       <div className="study-progress"><div style={{ width: `${(done / (done + queue.length)) * 100}%` }} /></div>
 
       <div
@@ -94,7 +118,7 @@ export function Study() {
       >
         <div className="flash-top">
           <span className="badge">HSK {word.level}</span>
-          {isNew && <span className="badge new">NEW</span>}
+          {isNew && <span className="badge new">새 단어</span>}
         </div>
         <div className="hanzi-xl" lang="zh-CN">{word.hanzi}</div>
         {flipped ? (

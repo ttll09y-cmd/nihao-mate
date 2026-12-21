@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { Icon } from './Icon'
 import { GNB, sectionOf } from '../nav'
 import { useStore } from '../store'
@@ -10,6 +10,14 @@ export function Layout() {
   const section = sectionOf(pathname)
   const rm = roadmapState(progress)
   const isDetail = pathname.split('/').length > 2
+  const navigate = useNavigate()
+
+  /** 뒤로가기: 앱 안에서 이동한 기록이 있으면 이전 화면, 없으면(새로고침·직접 진입) 상위 화면 */
+  function goBack() {
+    const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0
+    if (idx > 0) navigate(-1)
+    else navigate(isDetail ? '/' + pathname.split('/')[1] : '/', { replace: true })
+  }
 
   // 온보딩은 메뉴 없이 집중 화면
   if (pathname === '/onboarding') {
@@ -46,6 +54,12 @@ export function Layout() {
 
       <main className="main" key={pathname}>
         <div className="page-wrap">
+          {pathname !== '/' && (
+            <button type="button" className="back-btn" onClick={goBack} aria-label="뒤로 가기">
+              <Icon name="back" size={20} />
+              <span>뒤로</span>
+            </button>
+          )}
           {section.tabs.length > 0 && !isDetail && (
             <div className="snb" role="tablist" aria-label={`${section.label} 하위 메뉴`}>
               {section.tabs.map((t) => (

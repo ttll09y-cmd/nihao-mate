@@ -66,7 +66,6 @@ export function DialogueDetail() {
     <div className="page">
       <header className="page-head">
         <div>
-          <Link to="/dialogues" className="small">← 회화 목록</Link>
           <h1>{d.emoji} {d.title}</h1>
         </div>
         <span className="badge">HSK {d.level}</span>

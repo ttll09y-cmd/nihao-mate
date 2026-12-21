@@ -113,7 +113,44 @@ export function useStore(): Store {
 }
 
 /** 오늘 학습할 카드 목록: 복습(기한 지난 것) + 새 단어(남은 한도) */
-export function buildQueue(progress: Progress, todayLog: DayLog): { review: Word[]; fresh: Word[] } {
+/** 문자열 → 32비트 시드 */
+function hashSeed(text: string): number {
+  let h = 2166136261
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619)
+  return h >>> 0
+}
+
+/** 시드 고정 난수 (mulberry32) */
+function seededRandom(seed: number): () => number {
+  let a = seed
+  return () => {
+    a = (a + 0x6d2b79f5) | 0
+    let t = Math.imul(a ^ (a >>> 15), 1 | a)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+/**
+ * 새 단어 고르기: 아직 안 배운 단어 중 가장 낮은 급수부터, 날짜(+salt)로 섞어서 뽑는다.
+ * 같은 날 다시 들어오면 같은 단어(이어서 학습), 날이 바뀌거나 salt 를 바꾸면 다른 단어.
+ */
+export function pickFresh(progress: Progress, count: number, date: string, salt = 0, exclude: ReadonlySet<string> = new Set()): Word[] {
+  if (count <= 0) return []
+  const rand = seededRandom(hashSeed(`${date}#${salt}`))
+  const picked: Word[] = []
+  for (let level = 1; level <= progress.settings.maxLevel && picked.length < count; level++) {
+    const pool = VOCAB.filter((w) => w.level === level && !progress.cards[w.id] && !exclude.has(w.id))
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1))
+      ;[pool[i], pool[j]] = [pool[j], pool[i]]
+    }
+    picked.push(...pool.slice(0, count - picked.length))
+  }
+  return picked
+}
+
+export function buildQueue(progress: Progress, todayLog: DayLog, salt = 0): { review: Word[]; fresh: Word[] } {
   const d = today()
   const reviewWords: Word[] = []
   for (const c of Object.values(progress.cards)) {
@@ -124,12 +161,7 @@ export function buildQueue(progress: Progress, todayLog: DayLog): { review: Word
   }
   reviewWords.sort((a, b) => (progress.cards[a.id].due < progress.cards[b.id].due ? -1 : 1))
   const remaining = Math.max(0, progress.settings.newPerDay - todayLog.learned)
-  const fresh: Word[] = []
-  for (const w of VOCAB) {
-    if (fresh.length >= remaining) break
-    if (w.level <= progress.settings.maxLevel && !progress.cards[w.id]) fresh.push(w)
-  }
-  return { review: reviewWords, fresh }
+  return { review: reviewWords, fresh: pickFresh(progress, remaining, d, salt) }
 }
 
 export function levelProgress(progress: Progress): Array<{ level: number; total: number; learned: number; mastered: number }> {
