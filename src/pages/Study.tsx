@@ -142,7 +142,7 @@ export function Study() {
 
       {flipped && (
         <>
-          <SpeakPractice key={word.id} target={word.hanzi} compact />
+          <SpeakPractice key={word.id} target={word.hanzi} pinyin={word.pinyin} compact onLater={() => rate(1)} />
           <div className="grade-row">
             {GRADES.map(({ g, label, cls }) => (
               <button key={g} type="button" className={`grade ${cls}`} onClick={() => rate(g)}>

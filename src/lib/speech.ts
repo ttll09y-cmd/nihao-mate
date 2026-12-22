@@ -35,7 +35,11 @@ export function speak(text: string, opts: { slow?: boolean; pitch?: number; rate
   if (voice) u.voice = voice
   u.rate = opts.rate ?? (opts.slow ? Math.max(0.4, baseRate * 0.6) : baseRate)
   if (opts.pitch) u.pitch = opts.pitch
-  if (opts.onEnd) u.onend = opts.onEnd
+  if (opts.onEnd) {
+    u.onend = opts.onEnd
+    // 다른 소리로 끊기거나 실패해도 '재생 중' 표시가 남지 않게
+    u.onerror = opts.onEnd
+  }
   synth.speak(u)
 }
 

@@ -4,6 +4,7 @@ import { Sentence } from '../components/Sentence'
 import { SpeakButton } from '../components/SpeakButton'
 import { Pagination, paginate } from '../components/Pagination'
 import { listen, sttSupported, type Listener } from '../lib/recognize'
+import { MicButton, type MicState } from '../components/MicButton'
 import { speak } from '../lib/speech'
 import { translate, wordsIn, type Dir, type TranslateResult } from '../lib/translate'
 import { PhotoTranslate } from './PhotoTranslate'
@@ -19,7 +20,7 @@ export function Translate() {
   const [mode, setMode] = useState<'voice' | 'photo'>('voice')
   const [dir, setDir] = useState<Dir>('ko2zh')
   const [input, setInput] = useState('')
-  const [listening, setListening] = useState(false)
+  const [mic, setMic] = useState<MicState>('idle')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [result, setResult] = useState<TranslateResult | null>(null)
@@ -45,21 +46,18 @@ export function Translate() {
   const startListen = () => {
     setError('')
     setResult(null)
-    setListening(true)
     recRef.current = listen({
       lang: info.lang,
+      onPhase: setMic,
       onInterim: (t) => setInput(t),
       onDone: (t) => {
-        setListening(false)
+        setMic('idle')
         setInput(t)
         if (t) run(t)
       },
-      onError: (m) => {
-        setListening(false)
-        setError(m)
-      },
+      onError: (m) => setError(m),
     })
-    if (!recRef.current) setListening(false)
+    if (!recRef.current) setMic('idle')
   }
 
   const swap = () => {
@@ -109,17 +107,12 @@ export function Translate() {
               onChange={(e) => setInput(e.target.value)}
               aria-label={`${info.from} 문장`}
             />
-            <div className="tr-actions">
-              {sttSupported() && (
-                <button type="button" className={`mic ${listening ? 'on' : ''}`} onClick={() => (listening ? recRef.current?.stop() : startListen())}>
-                  {listening ? '⏹️ 다 말했어요' : `🎤 ${info.mic}`}
-                </button>
-              )}
-              <button type="button" className="btn primary" disabled={busy || !input.trim()} onClick={() => run(input)}>
-                {busy ? '번역 중…' : '번역하기'}
-              </button>
-            </div>
-            {listening && <p className="small muted">말을 멈추면 2~3초 뒤 자동으로 번역해요.</p>}
+            {sttSupported() && (
+              <MicButton state={mic} heard={input} lang={info.lang} label={info.mic} onStart={startListen} onStop={() => recRef.current?.stop()} />
+            )}
+            <button type="button" className="btn primary" disabled={busy || mic !== 'idle' || !input.trim()} onClick={() => run(input)}>
+              {busy ? <><span className="spinner sm" aria-hidden /> 번역 중…</> : '번역하기'}
+            </button>
             {error && <p className="err-text small">{error}</p>}
           </section>
 

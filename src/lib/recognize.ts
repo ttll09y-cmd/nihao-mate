@@ -16,6 +16,8 @@ interface RecognitionLike {
   onresult: ((e: RecognitionEventLike) => void) | null
   onerror: ((e: { error: string }) => void) | null
   onend: (() => void) | null
+  onaudiostart?: (() => void) | null
+  onspeechstart?: (() => void) | null
   start(): void
   stop(): void
   abort(): void
@@ -42,6 +44,12 @@ export const ERROR_KO: Record<string, string> = {
 export interface Listener {
   stop(): void
 }
+
+/**
+ * 마이크 단계 (DESIGN.md "행동 상태 표시")
+ * starting 마이크 켜는 중 → ready 지금 말하세요 → hearing 목소리 듣는 중 → checking 확인 중
+ */
+export type MicPhase = 'starting' | 'ready' | 'hearing' | 'checking'
 
 /** 말이 끝난 뒤 이만큼 조용하면 자동으로 끝낸다 */
 export const SILENCE_MS = 2500
@@ -81,6 +89,8 @@ export function listen(handlers: {
   onError?: (message: string) => void
   /** 듣는 언어 (기본 중국어). 번역에서 한국어 입력에 'ko-KR' */
   lang?: 'zh-CN' | 'ko-KR'
+  /** 단계가 바뀔 때. hearing 은 말이 들어올 때마다 다시 불린다(자동 종료 타이머 재시작 표시용) */
+  onPhase?: (phase: MicPhase) => void
 }): Listener | null {
   const C = ctor()
   if (!C) return null
@@ -93,19 +103,34 @@ export function listen(handlers: {
   let silence: ReturnType<typeof setTimeout> | undefined
   let ended = false
   let cap: ReturnType<typeof setTimeout> | undefined
+  const phase = (p: MicPhase) => handlers.onPhase?.(p)
   const finish = () => {
     if (ended) return
     ended = true
+    phase('checking')
     rec.stop()
   }
   const arm = (ms: number) => {
     clearTimeout(silence)
     silence = setTimeout(finish, ms)
   }
+  rec.onaudiostart = () => {
+    if (ended) return
+    phase('ready')
+    try {
+      navigator.vibrate?.(30)
+    } catch {
+      /* 진동 없는 기기 */
+    }
+  }
+  rec.onspeechstart = () => {
+    if (!ended) phase('hearing')
+  }
   rec.onresult = (e) => {
     candidates = joinResults(e.results)
     handlers.onInterim?.(candidates[0] ?? '')
     arm(SILENCE_MS)
+    if (!ended) phase('hearing')
   }
   rec.onerror = (e) => {
     // 연속 모드에서 잠깐 조용한 것은 오류로 보지 않는다 (이미 들은 말이 있으면)
@@ -121,6 +146,7 @@ export function listen(handlers: {
   }
   arm(WAIT_FIRST_MS)
   cap = setTimeout(finish, MAX_MS)
+  phase('starting')
   rec.start()
   return { stop: finish }
 }

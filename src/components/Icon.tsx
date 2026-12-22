@@ -19,6 +19,8 @@ const PATHS: Record<string, string> = {
   check: 'M5 12.5l4.5 4.5L19 7',
   refresh: 'M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4',
   stop: 'M7 7h10v10H7z',
+  mic: 'M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3M9 21h6',
+  steps: 'M4 18h4v-4h4v-4h4V6h4',
 }
 
 export type IconName = keyof typeof PATHS

@@ -4,6 +4,7 @@ import { ROLEPLAYS, TAG_KO, type RoleOption, type RoleTag } from '../data/rolepl
 import { Pagination, paginate } from '../components/Pagination'
 import { TeacherBubble } from '../components/Teacher'
 import { speak } from '../lib/speech'
+import { MicButton, type MicState } from '../components/MicButton'
 import { listen, sttSupported, type Listener } from '../lib/recognize'
 import { bestMatch } from '../lib/compare'
 import { Sentence } from '../components/Sentence'
@@ -71,7 +72,7 @@ export function RoleplayPlay() {
   const [nodeId, setNodeId] = useState(rp?.start ?? '')
   const [turns, setTurns] = useState<Turn[]>(() => (rp ? [{ who: 'npc', ...rp.nodes[rp.start].npc }] : []))
   const [scores, setScores] = useState<number[]>([])
-  const [listening, setListening] = useState(false)
+  const [mic, setMic] = useState<MicState>('idle')
   const [heard, setHeard] = useState('')
   const [msg, setMsg] = useState('')
   const [showZh, setShowZh] = useState(level === 1)
@@ -116,13 +117,13 @@ export function RoleplayPlay() {
     if (!node.options) return
     setMsg('')
     setHeard('')
-    setListening(true)
     const options = node.options
     recRef.current = listen({
+      onPhase: setMic,
       onInterim: setHeard,
       onError: setMsg,
       onDone: (text, candidates) => {
-        setListening(false)
+        setMic('idle')
         recRef.current = null
         if (!text) return
         setHeard(text)
@@ -222,10 +223,8 @@ export function RoleplayPlay() {
           </div>
           {sttSupported() ? (
             <div className="practice">
-              <button type="button" className={`mic ${listening ? 'on' : ''}`} onClick={() => (listening ? recRef.current?.stop() : startListen())}>
-                {listening ? '⏹️ 다 말했어요' : '🎤 말해서 대답하기'}
-              </button>
-              {heard && <p className="muted" lang="zh-CN">{heard}</p>}
+              <MicButton state={mic} heard={heard} label="말해서 대답하기" onStart={startListen} onStop={() => recRef.current?.stop()} />
+              {heard && mic === 'idle' && <p className="muted" lang="zh-CN">들린 말: {heard}</p>}
               {msg && <p className="err-text small">{msg}</p>}
               {tapLocked && <p className="small muted">어려움: 말로 대답해야 해요. 두 번 못 알아들으면 눌러서 고를 수 있어요.</p>}
             </div>
